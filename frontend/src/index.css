@@ -19,3 +19,13 @@
   --color-line: var(--line); --color-axis: var(--axis); --color-accent: var(--accent); --color-critical: var(--critical);
 }
 body { background: var(--page); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* Tailwind removes default text styles, so markdown previews need their own. */
+.markdown > * + * { margin-top: 0.75rem; }
+.markdown :is(h1, h2, h3, h4) { font-weight: 600; margin-top: 1.25rem; }
+.markdown :is(h1, h2) { font-size: 1rem; }
+.markdown ul { list-style: disc; padding-left: 1.25rem; }
+.markdown ol { list-style: decimal; padding-left: 1.25rem; }
+.markdown li + li { margin-top: 0.25rem; }
+.markdown blockquote { border-left: 2px solid var(--line); padding-left: 1rem; }
+.markdown pre { overflow-x: auto; }

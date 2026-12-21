@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Content, Overview, Questions, Trust } from './Other'
+import { PageGuard } from '../components/ui'
+import { ContentStudio } from './ContentStudio'
+import { Overview, Questions, Trust } from './Other'
 import { Visibility } from './Visibility'
 
 const VIEWS = {
   overview: ['Overview', Overview],
   questions: ['Questions', Questions],
   visibility: ['AI visibility', Visibility],
-  content: ['Content', Content],
+  content: ['Content Studio', ContentStudio],
   trust: ['Trust', Trust],
 } as const
 type ViewName = keyof typeof VIEWS
@@ -38,7 +40,7 @@ export default function App() {
           ))}
         </nav>
       </header>
-      <main className="mt-6"><View /></main>
+      <main className="mt-6"><PageGuard key={view}><View /></PageGuard></main>
     </div>
   )
 }

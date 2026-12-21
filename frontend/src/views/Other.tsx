@@ -1,25 +1,60 @@
 import { useState } from 'react'
-import { Badge, Button, Card, Empty, Load, SourceLink } from '../components/ui'
-import {
-  apiUrl, formatDate, useApi,
-  type ContentDraft, type List, type Overview as OverviewData, type QuestionGroup, type Run, type Signal, type TrustInsight,
-} from '../lib/api'
+import { Badge, Button, Card, Empty, ExportButton, Load, SourceLink } from '../components/ui'
+import { formatDate, useApi, type List, type Overview as OverviewData, type Question, type Run, type Signal, type TrustInsight } from '../lib/api'
 
 const SOURCE = { stackexchange: 'Stack Exchange', youtube: 'YouTube', reddit: 'Reddit' }
 const SOURCE_STATUS = { ok: 'Collected', failed: 'Failed', disabled: 'Off until access is authorized', not_configured: 'Needs an API key' }
 const RUN_STATUS = { running: 'Running', succeeded: 'Completed', partial: 'Completed with gaps', failed: 'Failed' }
-const EVIDENCE = { none: 'No evidence yet', weak: 'Weak evidence', supported: 'Supported' }
-const FORMAT = { faq: 'FAQ', blog_section: 'Blog section', comparison: 'Comparison' }
+const INTENT = {
+  product_choice: 'Choosing a product', effectiveness: 'Does it work', cause: 'Causes', how_to: 'How to', safety: 'Safety', other: 'Other',
+}
+const LEVEL = { low: 'Low', medium: 'Medium', high: 'High' }
+const CATEGORY = { hair_fall: 'Hair fall', hair_growth: 'Hair growth' }
 
 function Posts({ signals }: { signals: Signal[] }) {
   return (
     <ul className="mt-3 grid gap-3 border-l-2 border-line pl-4 text-sm">
       {signals.map((s) => (
         <li key={s.id}>
-          <p className="max-w-prose">{s.excerpt}</p>
-          <SourceLink url={s.url}>{SOURCE[s.source]}, {formatDate(s.posted_at)}</SourceLink>
+          <p className="font-medium">{s.question_text}</p>
+          {s.normalized_text !== s.question_text && <p className="max-w-prose break-words">{s.normalized_text}</p>}
+          <SourceLink url={s.canonical_url}>{SOURCE[s.source]}, {formatDate(s.published_at)}</SourceLink>
         </li>
       ))}
+    </ul>
+  )
+}
+
+/** What each source and AI model did in a run. Parts can be missing if the run is active or crashed. */
+function RunDetails({ run }: { run: Run | null }) {
+  if (!run) return <Empty>No run has finished yet. The first weekly run fills this page.</Empty>
+  if (run.status === 'running') return <Empty>A run is in progress. Details appear here when it finishes.</Empty>
+  const models = Object.entries(run.counters.ai_answers ?? {})
+  return (
+    <ul className="divide-y divide-line text-sm">
+      {(run.counters.sources ?? []).map((s) => (
+        <li key={s.source} className="flex flex-wrap justify-between gap-2 py-2">
+          <span className="font-medium">{SOURCE[s.source]}</span>
+          <span className="text-muted">
+            {s.status === 'ok' ? `${s.inserted} new, ${s.duplicates} already stored` : SOURCE_STATUS[s.status]}
+            {s.error && `: ${s.error}`}
+          </span>
+        </li>
+      ))}
+      {!run.counters.sources && <li className="py-2">This run stopped before it collected anything.</li>}
+      {models.map(([model, n]) => (
+        <li key={model} className="flex flex-wrap justify-between gap-2 py-2">
+          <span className="font-medium break-all">{model}</span>
+          <span className="text-muted">
+            {n.ok} answers{n.failed > 0 && `, ${n.failed} failed`}{n.skipped > 0 && `, ${n.skipped} skipped at the time limit`}
+          </span>
+        </li>
+      ))}
+      {!models.length && (
+        <li className="flex flex-wrap justify-between gap-2 py-2">
+          <span className="font-medium">AI models</span><span className="text-muted">Not measured in this run</span>
+        </li>
+      )}
     </ul>
   )
 }
@@ -33,13 +68,13 @@ export function Overview() {
         {(o) => (
           <>
             <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-              {([['Consumer posts', o.signal_count], ['Question groups', o.group_count], ['Content drafts', o.draft_count]] as const).map(([label, n]) => (
+              {([['Consumer posts', o.signal_count], ['Question groups', o.question_group_count], ['Content drafts', o.content_draft_count]] as const).map(([label, n]) => (
                 <Card key={label}><p className="text-sm text-muted">{label}</p><p className="mt-1 text-3xl font-semibold">{n}</p></Card>
               ))}
               <Card>
                 <p className="text-sm text-muted">AI answers naming Pilgrim</p>
-                {o.pilgrim_share.length ? (
-                  o.pilgrim_share.map((r) => (
+                {o.pilgrim_visibility.length ? (
+                  o.pilgrim_visibility.map((r) => (
                     <p key={r.model} className="mt-1">
                       <span className="text-xl font-semibold">{r.answers_mentioning} of {r.total_questions}</span>{' '}
                       <span className="text-xs break-all text-muted">{r.model}</span>
@@ -48,21 +83,7 @@ export function Overview() {
                 ) : <p className="mt-2 text-sm">Not measured yet</p>}
               </Card>
             </div>
-            <Card title="Sources in the latest run">
-              {o.sources.length ? (
-                <ul className="divide-y divide-line text-sm">
-                  {o.sources.map((s) => (
-                    <li key={s.source} className="flex flex-wrap justify-between gap-2 py-2">
-                      <span className="font-medium">{SOURCE[s.source]}</span>
-                      <span className="text-muted">
-                        {s.status === 'ok' ? `${s.inserted} new, ${s.duplicates} already stored` : SOURCE_STATUS[s.status]}
-                        {s.error && `: ${s.error}`}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : <Empty>No run has finished yet. The first weekly run fills this page.</Empty>}
-            </Card>
+            <Card title="Sources in the latest run"><RunDetails run={o.latest_run} /></Card>
           </>
         )}
       </Load>
@@ -71,12 +92,12 @@ export function Overview() {
           {({ items }) => items.length ? (
             <ul className="divide-y divide-line text-sm">
               {items.map((r) => (
-                <li key={r.id} className="py-2">
+                <li key={r.run_id} className="py-2">
                   <div className="flex flex-wrap justify-between gap-2">
                     <span>{new Date(r.started_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
                     <span className="text-muted">{r.trigger === 'schedule' ? 'Scheduled' : 'Manual'} · {RUN_STATUS[r.status]}</span>
                   </div>
-                  {r.error && <p className="mt-1 text-muted">{r.error}</p>}
+                  {r.errors.map((e, i) => <p key={i} className="mt-1 text-muted">{e.message}</p>)}
                 </li>
               ))}
             </ul>
@@ -88,22 +109,26 @@ export function Overview() {
 }
 
 function GroupEvidence({ id }: { id: string }) {
-  const state = useApi<QuestionGroup & { signals: Signal[] }>(`/question-groups/${id}`)
+  const state = useApi<Question & { signals: Signal[] }>(`/questions/${id}`)
   return <Load state={state}>{(g) => <Posts signals={g.signals} />}</Load>
 }
 
 export function Questions() {
-  const [sort, setSort] = useState('score')
+  const [sort, setSort] = useState('rank')
   const [source, setSource] = useState('')
+  const [category, setCategory] = useState('')
+  const [intent, setIntent] = useState('')
+  const [limit, setLimit] = useState(30)
   const [open, setOpen] = useState<string | null>(null)
-  const state = useApi<List<QuestionGroup>>(`/question-groups?sort=${sort}${source ? `&source=${source}` : ''}`)
+  const filters = Object.entries({ source, category, intent }).filter(([, value]) => value)
+  const state = useApi<List<Question>>(`/questions?${new URLSearchParams([['sort', sort], ['limit', String(limit)], ...filters])}`)
   const select = 'rounded-md border border-line bg-surface px-2 py-1'
   return (
-    <Card title="What people ask" note="Top 30 groups. Each title is a real question from the group.">
+    <Card title="What people ask" note="Similar questions are grouped. Each title is a real question from the group.">
       <div className="flex flex-wrap items-center gap-4 text-sm">
         <label className="flex items-center gap-2">Sort by
           <select className={select} value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="score">frequency and recency</option><option value="mentions">most mentions</option><option value="latest">newest</option>
+            <option value="rank">frequency and recency</option><option value="mentions">most mentions</option><option value="latest">newest</option>
           </select>
         </label>
         <label className="flex items-center gap-2">Source
@@ -111,81 +136,78 @@ export function Questions() {
             <option value="">all</option><option value="youtube">YouTube</option><option value="stackexchange">Stack Exchange</option>
           </select>
         </label>
-        <a className="text-accent hover:underline" href={apiUrl('/exports/questions.csv')}>Download CSV</a>
+        <label className="flex items-center gap-2">Topic
+          <select className={select} value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">all</option>{Object.entries(CATEGORY).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label className="flex items-center gap-2">Type
+          <select className={select} value={intent} onChange={(e) => setIntent(e.target.value)}>
+            <option value="">all</option>{Object.entries(INTENT).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <ExportButton path="/exports/questions" name="questions.csv" />
       </div>
       <Load state={state}>
-        {({ items }) => items.length ? (
-          <ol className="mt-3 divide-y divide-line">
+        {({ items, total }) => items.length ? (
+          <>
+          <p className="mt-4 text-sm text-muted">Showing {items.length} of {total}</p>
+          <ol className="mt-1 divide-y divide-line">
             {items.map((g) => (
-              <li key={g.id} className="py-3">
-                <h3 className="font-medium">{g.question}</h3>
+              <li key={g.group_id} className="py-3">
+                <h3 className="font-medium">{g.canonical_question}</h3>
                 <p className="mt-2 flex flex-wrap items-center gap-2">
                   <Badge>{g.mentions} {g.mentions === 1 ? 'post' : 'posts'}</Badge>
-                  <Badge>Latest {formatDate(g.latest_date)}</Badge>
-                  {g.theme && <Badge>Possible theme: {g.theme}</Badge>}
-                  <Button variant="ghost" aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? null : g.id)}>
-                    {open === g.id ? 'Hide posts' : 'Show posts'}
+                  <Badge>Latest {formatDate(g.latest_at)}</Badge>
+                  <Badge>{CATEGORY[g.category]}</Badge>
+                  <Badge>{INTENT[g.intent]}</Badge>
+                  <Button variant="ghost" aria-expanded={open === g.group_id} onClick={() => setOpen(open === g.group_id ? null : g.group_id)}>
+                    {open === g.group_id ? 'Hide posts' : 'Show posts'}
                   </Button>
                 </p>
-                {g.content_recommended && <p className="mt-1 text-sm text-muted">Create content: {g.recommendation_reason}</p>}
-                {open === g.id && <GroupEvidence id={g.id} />}
+                {g.content_recommended && <p className="mt-1 text-sm text-muted">Create content: ranked #{g.rank} for how often and how recently people ask.</p>}
+                {open === g.group_id && <GroupEvidence id={g.group_id} />}
               </li>
             ))}
           </ol>
-        ) : <Empty>No question groups for this selection.</Empty>}
+          {total > items.length && limit < 100 && <Button className="mt-3" onClick={() => setLimit(100)}>Show {Math.min(total, 100)} groups</Button>}
+          </>
+        ) : <Empty>{filters.length ? 'No question groups match these filters.' : 'No question groups yet. They appear after the first run.'}</Empty>}
       </Load>
     </Card>
   )
 }
 
-function Draft({ draft }: { draft: ContentDraft }) {
-  const [copied, setCopied] = useState('')
-  const copy = () => navigator.clipboard.writeText(draft.markdown).then(() => setCopied('Copied'), () => setCopied('Copy failed'))
-  return (
-    <Card title={draft.title}>
-      <p className="flex flex-wrap items-center gap-2">
-        <Badge>{FORMAT[draft.format]}</Badge>
-        <Badge>{draft.claims_check === 'passed' ? 'No flagged medical claims' : 'Check medical wording'}</Badge>
-        <Button variant="ghost" onClick={copy}>Copy markdown</Button>
-        <span role="status" className="text-sm text-muted">{copied}</span>
-      </p>
-      <pre className="mt-4 max-w-prose font-sans text-sm break-words whitespace-pre-wrap">{draft.markdown}</pre>
-    </Card>
-  )
-}
-
-export function Content() {
-  const state = useApi<List<ContentDraft>>('/content-drafts')
-  return (
-    <Load state={state}>
-      {({ items }) => items.length ? (
-        <div className="grid gap-5">
-          <p className="text-sm text-muted">AI-written drafts. A person should check facts and wording before publishing.</p>
-          {items.map((d) => <Draft key={d.id} draft={d} />)}
-        </div>
-      ) : <Card title="Content drafts"><Empty>No drafts yet. They are written for recommended questions once an AI key is set.</Empty></Card>}
-    </Load>
-  )
-}
-
 export function Trust() {
-  const state = useApi<List<TrustInsight>>('/trust-insights')
+  const state = useApi<List<TrustInsight> & { no_evidence: string[] }>('/trust-insights')
   return (
     <Card title="Trust and grievances" note="These themes are ideas being tested. Matches use keywords, so read the posts before acting.">
       <Load state={state}>
-        {({ items }) => (
+        {({ items, no_evidence }) => (
           <ul className="divide-y divide-line">
             {items.map((t) => (
-              <li key={t.theme} className="py-4">
-                <h3 className="font-medium first-letter:uppercase">{t.theme}</h3>
+              <li key={t.insight_id} className="py-4">
+                <h3 className="font-medium first-letter:uppercase">{t.concern_category}</h3>
                 <p className="mt-2 flex flex-wrap gap-2">
-                  <Badge>{t.signal_count} {t.signal_count === 1 ? 'post' : 'posts'}</Badge>
-                  <Badge>{EVIDENCE[t.evidence_status]}</Badge>
+                  <Badge>{t.evidence_count} {t.evidence_count === 1 ? 'post' : 'posts'}</Badge>
+                  <Badge>{LEVEL[t.confidence]} confidence</Badge>
+                  <Badge>{LEVEL[t.severity]} severity (our judgement)</Badge>
                 </p>
-                {t.recommendation && <p className="mt-2 text-sm">Suggested action: {t.recommendation}</p>}
-                {t.signals.length > 0 && (
-                  <details className="mt-2 text-sm"><summary className="cursor-pointer text-accent">Show recent posts</summary><Posts signals={t.signals} /></details>
+                <p className="mt-2 text-sm">Suggested action: {t.suggested_action}</p>
+                {t.evidence.length > 0 && (
+                  <details className="mt-2 text-sm">
+                    <summary className="cursor-pointer text-accent">
+                      {t.evidence_count > t.evidence.length ? `Show the ${t.evidence.length} newest posts` : 'Show posts'}
+                    </summary>
+                    <Posts signals={t.evidence} />
+                  </details>
                 )}
+              </li>
+            ))}
+            {no_evidence.map((concern) => (
+              <li key={concern} className="py-4">
+                <h3 className="font-medium first-letter:uppercase">{concern}</h3>
+                <p className="mt-2 flex flex-wrap gap-2"><Badge>0 posts</Badge><Badge>No evidence yet</Badge></p>
               </li>
             ))}
           </ul>

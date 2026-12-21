@@ -1,10 +1,10 @@
 // Small building blocks in the shadcn/ui style: plain components styled with Tailwind.
 import { cva, type VariantProps } from 'class-variance-authority'
 import { clsx, type ClassValue } from 'clsx'
-import { AlertCircle, ExternalLink, Inbox } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
+import { AlertCircle, Download, ExternalLink, Inbox } from 'lucide-react'
+import { Component, useState, type ComponentProps, type ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
-import type { Loadable } from '../lib/api'
+import { downloadExport, useApi, type List, type Loadable, type Run } from '../lib/api'
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs))
 
@@ -19,7 +19,7 @@ export function Card({ title, note, children, className }: { title?: string; not
 }
 
 const buttonStyles = cva(
-  'inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+  'inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-60',
   { variants: { variant: { outline: 'border border-line hover:bg-page', ghost: 'text-accent hover:underline' } }, defaultVariants: { variant: 'outline' } },
 )
 export function Button({ variant, className, ...props }: ComponentProps<'button'> & VariantProps<typeof buttonStyles>) {
@@ -58,6 +58,49 @@ export function Load<T>({ state, children }: { state: Loadable<T>; children: (da
       </div>
     )
   return children(state.data)
+}
+
+/** Explains an empty page with the reason the latest run recorded, if there is one. */
+export function LatestProblem({ steps }: { steps: string[] }) {
+  const { data } = useApi<List<Run>>('/runs?limit=1')
+  const run = data?.items[0]
+  if (run?.status === 'running') return <p className="mt-1">A run is in progress. Reload this page in a few minutes.</p>
+  const problems = run?.errors.filter((e) => steps.includes(e.step)) ?? []
+  return problems.length ? <p className="mt-1">Latest run: {problems.map((e) => e.message).join('. ')}.</p> : null
+}
+
+export function ExportButton({ path, name }: { path: string; name: string }) {
+  const [state, setState] = useState<{ busy?: boolean; error?: string }>({})
+  const save = () => {
+    setState({ busy: true })
+    downloadExport(path, name).then(() => setState({}), (e: Error) => setState({ error: e.message }))
+  }
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <Button onClick={save} disabled={state.busy}>
+        <Download className="size-4" aria-hidden />
+        {state.busy ? 'Preparing CSV' : 'Download CSV'}
+      </Button>
+      {state.error && <span role="alert" className="text-sm">Download failed: {state.error}</span>}
+    </span>
+  )
+}
+
+/** Keeps the navigation usable if one page fails to draw. */
+export class PageGuard extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <Card title="This page could not be shown">
+        <p className="text-sm">The server sent data this page does not understand. The other pages may still work.</p>
+        <Button className="mt-3" onClick={() => window.location.reload()}>Reload</Button>
+      </Card>
+    )
+  }
 }
 
 export function SourceLink({ url, children }: { url: string; children: ReactNode }) {

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Badge, Card, Empty, Load, SourceLink } from '../components/ui'
-import { formatDate, useApi, type AiAnswer, type Citation, type List, type ShareOfVoiceRow } from '../lib/api'
+import { Badge, Card, Empty, ExportButton, LatestProblem, Load, SourceLink } from '../components/ui'
+import { formatDate, useApi, type AiAnswer, type List, type ShareOfVoice, type VisibilityData } from '../lib/api'
 
-const percent = (r: ShareOfVoiceRow) => Math.round((100 * r.answers_mentioning) / r.total_questions)
+const percent = (r: ShareOfVoice) => Math.round((100 * r.answers_mentioning) / r.total_questions)
 const SERIES = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)']
 const tick = { fill: 'var(--color-muted)', fontSize: 12 }
 const tooltip = {
@@ -12,7 +12,7 @@ const tooltip = {
   itemStyle: { color: 'var(--color-ink)' },
 }
 
-function Latest({ rows }: { rows: ShareOfVoiceRow[] }) {
+function Latest({ rows }: { rows: ShareOfVoice[] }) {
   const data = rows.map((r) => ({ ...r, percent: percent(r) })).sort((a, b) => b.percent - a.percent || a.brand.localeCompare(b.brand))
   return (
     <>
@@ -32,17 +32,17 @@ function Latest({ rows }: { rows: ShareOfVoiceRow[] }) {
         </ResponsiveContainer>
       </div>
       <p className="text-sm text-muted">
-        {data[0].total_questions} answers measured on {formatDate(data[0].run_date)}.
+        {data[0].total_questions} answers measured on {formatDate(data[0].run_at)}.
         {data[0].failed_questions > 0 && ` ${data[0].failed_questions} questions failed and are left out.`}
       </p>
     </>
   )
 }
 
-function Trend({ rows, models }: { rows: ShareOfVoiceRow[]; models: string[] }) {
+function Trend({ rows, models }: { rows: ShareOfVoice[]; models: string[] }) {
   const byRun = new Map<string, Record<string, string | number>>()
   for (const r of rows.filter((r) => r.brand === 'Pilgrim'))
-    byRun.set(r.run_id, { ...byRun.get(r.run_id), date: formatDate(r.run_date), [r.model]: percent(r) })
+    byRun.set(r.run_id, { ...byRun.get(r.run_id), date: formatDate(r.run_at), [r.model]: percent(r) })
   if (byRun.size < 2) return <Empty>A trend needs at least two measured runs. There {byRun.size === 1 ? 'is one' : 'are none'} so far.</Empty>
   return (
     <div className="h-64">
@@ -64,7 +64,7 @@ function Trend({ rows, models }: { rows: ShareOfVoiceRow[]; models: string[] }) 
 
 function Answers() {
   const [brand, setBrand] = useState('')
-  const state = useApi<List<AiAnswer>>(`/ai-answers?limit=40${brand ? `&brand=${encodeURIComponent(brand)}` : ''}`)
+  const state = useApi<List<AiAnswer>>(`/visibility/answers?limit=40${brand ? `&brand=${encodeURIComponent(brand)}` : ''}`)
   return (
     <Card title="AI answers" note="The full recorded answers behind the numbers.">
       <label className="flex items-center gap-2 text-sm">
@@ -77,30 +77,40 @@ function Answers() {
         </select>
       </label>
       <Load state={state}>
-        {({ items }) =>
+        {({ items, total }) =>
           items.length ? (
+            <>
+            {total > items.length && <p className="mt-3 text-sm text-muted">Showing the newest {items.length} of {total}.</p>}
             <ul className="mt-3 divide-y divide-line">
               {items.map((a) => (
-                <li key={a.id} className="py-3">
+                <li key={a.answer_id} className="py-3">
                   <details>
-                    <summary className="cursor-pointer font-medium">{a.question}</summary>
-                    <p className="mt-3 max-w-prose text-sm whitespace-pre-wrap">{a.answer ?? 'This question failed, so there is no answer.'}</p>
-                    {a.cited_urls.length > 0 && (
+                    <summary className="cursor-pointer font-medium">{a.question_text}</summary>
+                    <p className="mt-3 max-w-prose text-sm whitespace-pre-wrap">{a.raw_answer ?? `This question failed, so it is left out of the numbers. Reason: ${a.error ?? 'not recorded'}.`}</p>
+                    {a.brand_mentions.some((m) => m.mentioned) && (
+                      <ul className="mt-3 grid max-w-prose gap-1 border-l-2 border-line pl-4 text-sm">
+                        {a.brand_mentions.filter((m) => m.mentioned).map((m) => (
+                          <li key={m.brand}><span className="font-medium">{m.brand}{m.recommended && ' (recommended)'}:</span> {m.context}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {a.citations.length > 0 && (
                       <p className="mt-3 flex flex-wrap gap-3 text-sm">
-                        {a.cited_urls.map((u, i) => <SourceLink key={u} url={u}>Source {i + 1}</SourceLink>)}
+                        {a.citations.map((c, i) => <SourceLink key={i} url={c.url}>{c.title || `Source ${i + 1}`}</SourceLink>)}
                       </p>
                     )}
                   </details>
                   <p className="mt-2 flex flex-wrap gap-2">
                     <Badge>{a.model}</Badge>
                     <Badge>{formatDate(a.asked_at)}</Badge>
-                    <Badge>{a.status === 'failed' ? 'Failed' : a.brands_mentioned.join(', ') || 'No tracked brand named'}</Badge>
+                    <Badge>{a.status === 'failed' ? 'Failed' : a.brand_mentions.filter((m) => m.mentioned).map((m) => m.brand).join(', ') || 'No tracked brand named'}</Badge>
                   </p>
                 </li>
               ))}
             </ul>
+            </>
           ) : (
-            <Empty>No recorded answers match.</Empty>
+            <Empty>{brand ? `No recorded answer names ${brand}.` : 'No AI answers recorded yet.'}</Empty>
           )
         }
       </Load>
@@ -109,23 +119,26 @@ function Answers() {
 }
 
 export function Visibility() {
-  const share = useApi<List<ShareOfVoiceRow>>('/share-of-voice')
-  const citations = useApi<List<Citation>>('/citations?limit=12')
+  const state = useApi<VisibilityData>('/visibility')
   return (
     <div className="grid gap-5">
-      <Load state={share}>
-        {({ items }) => {
+      <Load state={state}>
+        {({ share_of_voice: items }) => {
           const version = items.at(-1)?.benchmark_version
           const valid = items.filter((r) => r.total_questions > 0 && r.benchmark_version === version)
           const models = [...new Set(valid.map((r) => r.model))].sort()
           if (!models.length)
             return (
               <Card title="Share of voice">
-                <Empty>AI visibility has not been measured yet. It is recorded on the next run that has a Gemini or Groq key.</Empty>
+                <Empty>
+                  <p>AI visibility has not been measured yet. It is recorded on the next run that gets answers from Gemini or Groq.</p>
+                  <LatestProblem steps={['visibility']} />
+                </Empty>
               </Card>
             )
           return (
             <>
+              <div><ExportButton path="/exports/share-of-voice" name="share_of_voice.csv" /></div>
               <div className="grid gap-5 lg:grid-cols-2">
                 {models.map((m) => {
                   const last = valid.filter((r) => r.model === m).at(-1)!
@@ -136,7 +149,7 @@ export function Visibility() {
                   )
                 })}
               </div>
-              <Card title="Pilgrim over time" note={`Same fixed questions every run (benchmark ${version}).`}>
+              <Card title="Pilgrim over time" note={`Same fixed questions every run (benchmark version ${version}).`}>
                 <Trend rows={valid} models={models} />
               </Card>
             </>
@@ -144,8 +157,8 @@ export function Visibility() {
         }}
       </Load>
       <Card title="Sources the AI models cite" note="Websites used in recorded answers. Only models with web search give sources.">
-        <Load state={citations}>
-          {({ items }) =>
+        <Load state={state}>
+          {({ cited_sources: items }) =>
             items.length ? (
               <table className="w-full text-sm">
                 <thead className="text-left text-muted">
@@ -153,8 +166,8 @@ export function Visibility() {
                 </thead>
                 <tbody className="divide-y divide-line">
                   {items.map((c) => (
-                    <tr key={c.domain}>
-                      <td className="py-2">{c.domain} {c.is_brand_site && <Badge>Pilgrim site</Badge>}</td>
+                    <tr key={c.source}>
+                      <td className="py-2"><span className="break-all">{c.source}</span> {/(^|[./])discoverpilgrim\.com/.test(c.source) && <Badge>Pilgrim site</Badge>}</td>
                       <td className="py-2 text-right tabular-nums">{c.answers_citing}</td>
                     </tr>
                   ))}
@@ -167,6 +180,16 @@ export function Visibility() {
         </Load>
       </Card>
       <Answers />
+      <Card title="Benchmark questions" note="Every AI model gets these same questions in every run. None names a brand.">
+        <Load state={state}>
+          {({ benchmark }) => (
+            <details className="text-sm">
+              <summary className="cursor-pointer text-accent">Show all {benchmark.length} questions</summary>
+              <ol className="mt-3 grid list-decimal gap-1 pl-6">{benchmark.map((q) => <li key={q.question_id}>{q.question_text}</li>)}</ol>
+            </details>
+          )}
+        </Load>
+      </Card>
     </div>
   )
 }
