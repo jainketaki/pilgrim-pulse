@@ -167,3 +167,12 @@ often seen at first.
   the filter was left as it is.
 
 **Verified:** 81 backend tests. `questions.csv` and `share_of_voice.csv` were identical before and after the export.
+
+## 2026-12-21: new dashboard design and architecture docs
+
+- The dashboard has a new look, made separately with Pilgrim's logo and colours. API calls and data are unchanged. The overview now
+  shows the latest run's status and finish time, which it already loaded.
+- Architecture guide and nine diagrams are in `docs/`. Table names and keys were compared with the migrations.
+- **Bug fixed:** narrow table columns in drafts split words in the middle.
+- **Verified:** all five pages with Supabase data at desktop and mobile width, with no console errors or sideways scrolling, and
+  downloads of the three edited drafts.
