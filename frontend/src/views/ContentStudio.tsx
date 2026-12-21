@@ -18,7 +18,7 @@ function Draft({ draft }: { draft: ContentDraft }) {
   const [copied, setCopied] = useState('')
   const copy = () => navigator.clipboard.writeText(draft.markdown).then(() => setCopied('Copied'), () => setCopied('Copy failed'))
   return (
-    <Card title={draft.title}>
+    <Card className="draft" title={draft.title}>
       <p className="flex flex-wrap items-center gap-2">
         <Badge>{FORMAT[draft.format]}</Badge>
         <Badge>{draft.origin === 'edited' ? 'Edited and sourced' : 'First AI draft'}</Badge>
@@ -27,7 +27,7 @@ function Draft({ draft }: { draft: ContentDraft }) {
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button aria-pressed={raw} onClick={() => setRaw(!raw)}>{raw ? 'Show preview' : 'Show markdown'}</Button>
-        <Button onClick={() => saveFile(new Blob([draft.markdown], { type: 'text/markdown;charset=utf-8' }), fileName(draft.title))}>
+        <Button className="primary" onClick={() => saveFile(new Blob([draft.markdown], { type: 'text/markdown;charset=utf-8' }), fileName(draft.title))}>
           <Download className="size-4" aria-hidden />Download
         </Button>
         <Button onClick={copy}><Copy className="size-4" aria-hidden />Copy</Button>
@@ -43,10 +43,12 @@ function Draft({ draft }: { draft: ContentDraft }) {
           </Markdown>
         </div>
       )}
-      <h3 className="mt-5 text-sm font-semibold">Based on these discussions</h3>
-      <ul className="mt-2 grid gap-1 text-sm">
-        {draft.evidence_links.map((url, i) => <li key={url}><SourceLink url={url}>Discussion {i + 1} on {linkLabel(url)}</SourceLink></li>)}
-      </ul>
+      <div className="references">
+        <h3 className="mt-5 text-sm font-semibold">Based on these discussions</h3>
+        <ul className="mt-2 grid gap-1 text-sm">
+          {draft.evidence_links.map((url, i) => <li key={url}><SourceLink url={url}>Discussion {i + 1} on {linkLabel(url)}</SourceLink></li>)}
+        </ul>
+      </div>
     </Card>
   )
 }
@@ -57,7 +59,7 @@ export function ContentStudio() {
     <Load state={state}>
       {({ items, total }) => items.length ? (
         <div className="grid gap-5">
-          <p className="text-sm text-muted">
+          <p className="workspace-note text-sm text-muted">
             AI-written drafts. Edited ones come first and link to their references. A person should check facts and wording before publishing.
             {total > items.length && ` Showing the newest ${items.length} of ${total}.`}
           </p>

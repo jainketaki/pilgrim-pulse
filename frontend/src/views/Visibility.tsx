@@ -8,6 +8,10 @@ const percent = (r: ShareOfVoice) => Math.round((100 * r.answers_mentioning) / r
 // Two runs can share a date, so the time keeps them apart.
 const runLabel = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 const SERIES = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)']
+const brandColors: Record<string, string> = {
+  Pilgrim: 'var(--series-1)', Minimalist: '#61758b', Mamaearth: '#75865b',
+  'The Derma Co': '#ad694d', Plum: '#92677a', 'WOW Skin Science': '#a17d38',
+}
 const tick = { fill: 'var(--color-muted)', fontSize: 12 }
 const tooltip = {
   contentStyle: { background: 'var(--color-surface)', border: '1px solid var(--color-line)', borderRadius: 8 },
@@ -27,7 +31,7 @@ function Latest({ rows }: { rows: ShareOfVoice[] }) {
             <Tooltip {...tooltip} cursor={{ fill: 'var(--color-page)' }} formatter={(v) => [`${v}%`, 'Answers naming the brand']} />
             <Bar dataKey="percent" barSize={16} minPointSize={1} radius={[0, 4, 4, 0]} isAnimationActive={false}>
               {data.map((r) => (
-                <Cell key={r.brand} fill={r.brand === 'Pilgrim' ? 'var(--series-1)' : 'var(--color-axis)'} />
+                <Cell key={r.brand} fill={brandColors[r.brand] ?? 'var(--color-axis)'} />
               ))}
               <LabelList dataKey="percent" position="right" formatter={(v) => `${v}%`} fill="var(--color-ink)" fontSize={12} />
             </Bar>
@@ -48,7 +52,7 @@ function Trend({ rows, models }: { rows: ShareOfVoice[]; models: string[] }) {
     byRun.set(r.run_id, { ...byRun.get(r.run_id), date: runLabel(r.run_at), [r.model]: percent(r) })
   if (byRun.size < 2) return <Empty>A trend needs at least two measured runs. There {byRun.size === 1 ? 'is one' : 'are none'} so far.</Empty>
   return (
-    <div className="h-64">
+    <div className="trend h-64">
       <ResponsiveContainer>
         <LineChart data={[...byRun.values()]} margin={{ right: 16 }}>
           <CartesianGrid vertical={false} stroke="var(--color-line)" />
@@ -142,7 +146,7 @@ export function Visibility() {
           return (
             <>
               <div><ExportButton path="/exports/share-of-voice" name="share_of_voice.csv" /></div>
-              <div className="grid gap-5 lg:grid-cols-2">
+              <div className="chart-grid grid gap-5">
                 {models.map((m) => {
                   const last = valid.filter((r) => r.model === m).at(-1)!
                   return (
@@ -153,7 +157,9 @@ export function Visibility() {
                 })}
               </div>
               <Card title="Pilgrim over time" note={`Same fixed questions every run (benchmark version ${version}).`}>
-                <Trend rows={valid} models={models} />
+                <div className="trend-scroll" tabIndex={0} role="region" aria-label="Pilgrim over time">
+                  <Trend rows={valid} models={models} />
+                </div>
               </Card>
             </>
           )

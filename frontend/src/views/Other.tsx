@@ -1,3 +1,4 @@
+import { Activity, FilePenLine, MessagesSquare, MessageCircleQuestion } from 'lucide-react'
 import { useState } from 'react'
 import { Badge, Button, Card, Empty, ExportButton, Load, SourceLink } from '../components/ui'
 import { formatDate, useApi, type List, type Overview as OverviewData, type Question, type Run, type Signal, type TrustInsight } from '../lib/api'
@@ -34,7 +35,7 @@ function RunDetails({ run }: { run: Run | null }) {
   return (
     <ul className="divide-y divide-line text-sm">
       {(run.counters.sources ?? []).map((s) => (
-        <li key={s.source} className="flex flex-wrap justify-between gap-2 py-2">
+        <li data-status={s.status} key={s.source} className="flex flex-wrap justify-between gap-2 py-2">
           <span className="font-medium">{SOURCE[s.source]}</span>
           <span className="text-muted">
             {s.status === 'ok' ? `${s.inserted} new, ${s.duplicates} already stored` : SOURCE_STATUS[s.status]}
@@ -68,23 +69,43 @@ export function Overview() {
       <Load state={overview}>
         {(o) => (
           <>
-            <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-              {([['Consumer posts', o.signal_count], ['Question groups', o.question_group_count], ['Content drafts', o.content_draft_count]] as const).map(([label, n]) => (
-                <Card key={label}><p className="text-sm text-muted">{label}</p><p className="mt-1 text-3xl font-semibold">{n}</p></Card>
+            {o.latest_run && (
+              <div className="run-summary flex flex-wrap items-center gap-3 text-sm">
+                <Activity size={17} aria-hidden />
+                <span>Latest run</span>
+                <span className="status" data-status={o.latest_run.status}>{RUN_STATUS[o.latest_run.status]}</span>
+                <span className="text-muted">
+                  {o.latest_run.finished_at ? 'Finished' : 'Started'}{' '}
+                  {new Date(o.latest_run.finished_at ?? o.latest_run.started_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                </span>
+              </div>
+            )}
+            <div className="metrics grid">
+              {([
+                ['Consumer posts', o.signal_count, MessagesSquare],
+                ['Question groups', o.question_group_count, MessageCircleQuestion],
+                ['Content drafts', o.content_draft_count, FilePenLine],
+              ] as const).map(([label, n, Icon]) => (
+                <Card key={label}>
+                  <Icon aria-hidden />
+                  <p className="text-sm text-muted">{label}</p>
+                  <p className="metric-value">{n}</p>
+                </Card>
               ))}
-              <Card>
-                <p className="text-sm text-muted">AI answers naming Pilgrim</p>
+            </div>
+            <div className="run-panels grid gap-5">
+              <Card className="mentions" title="AI answers naming Pilgrim">
                 {o.pilgrim_visibility.length ? (
                   o.pilgrim_visibility.map((r) => (
-                    <p key={r.model} className="mt-1">
+                    <p key={r.model} className="model-result">
                       <span className="text-xl font-semibold">{r.answers_mentioning} of {r.total_questions}</span>{' '}
                       <span className="text-xs break-all text-muted">{r.model}</span>
                     </p>
                   ))
                 ) : <p className="mt-2 text-sm">Not measured yet</p>}
               </Card>
+              <Card title="Sources in the latest run"><RunDetails run={o.latest_run} /></Card>
             </div>
-            <Card title="Sources in the latest run"><RunDetails run={o.latest_run} /></Card>
           </>
         )}
       </Load>
@@ -96,9 +117,9 @@ export function Overview() {
                 <li key={r.run_id} className="py-2">
                   <div className="flex flex-wrap justify-between gap-2">
                     <span>{new Date(r.started_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                    <span className="text-muted">{r.trigger === 'schedule' ? 'Scheduled' : 'Manual'} · {RUN_STATUS[r.status]}</span>
+                    <span className="status" data-status={r.status}>{r.trigger === 'schedule' ? 'Scheduled' : 'Manual'} · {RUN_STATUS[r.status]}</span>
                   </div>
-                  {r.errors.map((e, i) => <p key={i} className="mt-1 text-muted">{e.message}</p>)}
+                  {r.errors.map((e, i) => <p key={i} className="run-error mt-1">{e.message}</p>)}
                 </li>
               ))}
             </ul>
@@ -126,7 +147,7 @@ export function Questions() {
   const select = 'rounded-md border border-line bg-surface px-2 py-1'
   return (
     <Card title="What people ask" note="Similar questions are grouped. Each title is a real question from the group.">
-      <div className="flex flex-wrap items-center gap-4 text-sm">
+      <div className="filters flex flex-wrap items-end gap-3 text-sm">
         <label className="flex items-center gap-2">Sort by
           <select className={select} value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="rank">frequency and recency</option><option value="mentions">most mentions</option><option value="latest">newest</option>
@@ -208,7 +229,7 @@ export function Trust() {
               </li>
             ))}
             {no_evidence.map((concern) => (
-              <li key={concern} className="py-4">
+              <li data-basis="hypothesis" key={concern} className="py-4">
                 <h3 className="font-medium first-letter:uppercase">{concern}</h3>
                 <p className="mt-2 flex flex-wrap gap-2"><Badge>0 posts</Badge><Badge>No evidence yet</Badge></p>
               </li>

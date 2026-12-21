@@ -10,8 +10,8 @@ const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs))
 
 export function Card({ title, note, children, className }: { title?: string; note?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={cn('min-w-0 rounded-xl border border-line bg-surface p-5', className)}>
-      {title && <h2 className="text-base font-semibold">{title}</h2>}
+    <section className={cn('panel min-w-0 rounded-xl border border-line bg-surface p-5', className)}>
+      {title && <h2 className="panel-title">{title}</h2>}
       {note && <p className="mt-1 text-sm text-muted">{note}</p>}
       <div className={title ? 'mt-4' : ''}>{children}</div>
     </section>
@@ -19,7 +19,7 @@ export function Card({ title, note, children, className }: { title?: string; not
 }
 
 const buttonStyles = cva(
-  'inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-60',
+  'action inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-60',
   { variants: { variant: { outline: 'border border-line hover:bg-page', ghost: 'text-accent hover:underline' } }, defaultVariants: { variant: 'outline' } },
 )
 export function Button({ variant, className, ...props }: ComponentProps<'button'> & VariantProps<typeof buttonStyles>) {
@@ -27,7 +27,7 @@ export function Button({ variant, className, ...props }: ComponentProps<'button'
 }
 
 export function Badge({ children }: { children: ReactNode }) {
-  return <span className="inline-flex items-center rounded-md border border-line px-2 py-0.5 text-xs text-muted">{children}</span>
+  return <span className="badge inline-flex items-center rounded-md border border-line px-2 py-0.5 text-xs text-muted">{children}</span>
 }
 
 export function Empty({ children }: { children: ReactNode }) {
@@ -77,7 +77,7 @@ export function ExportButton({ path, name }: { path: string; name: string }) {
   }
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <Button onClick={save} disabled={state.busy}>
+      <Button className="primary" onClick={save} disabled={state.busy}>
         <Download className="size-4" aria-hidden />
         {state.busy ? 'Preparing CSV' : 'Download CSV'}
       </Button>
@@ -107,7 +107,7 @@ export function SourceLink({ url, children }: { url: string; children: ReactNode
   // Collected links are untrusted: only normal web links become clickable.
   if (!/^https?:\/\//i.test(url)) return <span>{children}</span>
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-accent hover:underline">
+    <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="source-link inline-flex items-center gap-1 text-accent hover:underline">
       {children}
       <ExternalLink className="size-3.5 shrink-0" aria-hidden />
     </a>

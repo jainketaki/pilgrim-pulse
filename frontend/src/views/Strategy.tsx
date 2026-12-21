@@ -5,20 +5,22 @@ const EVIDENCE = { consumer_post: 'Consumer post', brand_page: 'Brand website', 
 
 function VisibilityTable({ rows }: { rows: QuestionVisibility[] }) {
   return (
-    <table className="w-full text-sm">
-      <thead className="text-left text-muted">
-        <tr><th className="py-2 pr-3 font-medium">Buyer question</th><th className="py-2 pr-3 font-medium">Name Pilgrim</th><th className="py-2 font-medium">Most named competitor</th></tr>
-      </thead>
-      <tbody className="divide-y divide-line">
-        {rows.map((q) => (
-          <tr key={q.question_id} className="align-top">
-            <td className="py-2 pr-3">{q.question_text}</td>
-            <td className="py-2 pr-3 whitespace-nowrap tabular-nums">{q.pilgrim_answers} of {q.answers}</td>
-            <td className="py-2">{q.top_competitor ? `${q.top_competitor}, ${q.top_competitor_answers} of ${q.answers}` : 'None'}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="Buyer question comparison">
+      <table className="w-full text-sm">
+        <thead className="text-left text-muted">
+          <tr><th className="py-2 pr-3 font-medium">Buyer question</th><th className="py-2 pr-3 font-medium">Name Pilgrim</th><th className="py-2 font-medium">Most named competitor</th></tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {rows.map((q) => (
+            <tr key={q.question_id} className="align-top">
+              <td className="py-2 pr-3">{q.question_text}</td>
+              <td className="py-2 pr-3 whitespace-nowrap tabular-nums">{q.pilgrim_answers} of {q.answers}</td>
+              <td className="py-2">{q.top_competitor ? `${q.top_competitor}, ${q.top_competitor_answers} of ${q.answers}` : 'None'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
@@ -52,7 +54,7 @@ export function Recommendations() {
             <p className="text-sm text-muted">Analysis written on {formatDate(reviewed_on)}. The counts are live.</p>
             <ul className="mt-1 divide-y divide-line">
               {items.map((i) => (
-                <li key={i.id} className="py-4">
+                <li key={i.id} data-basis={i.basis} data-priority={i.priority} className="py-4">
                   <h3 className="font-medium">{i.concern}</h3>
                   <p className="mt-2 flex flex-wrap gap-2">
                     <Badge>{i.basis === 'observed' ? 'Observed' : 'Idea to check'}</Badge>
