@@ -15,6 +15,7 @@ from .db import get_pool, init_schema, query
 from .grouping import group_questions
 from .http import ExternalError
 from .sources import stackexchange, youtube
+from .text import is_relevant
 
 
 def start_run(trigger: str) -> dict:
@@ -38,6 +39,14 @@ def store(signals: list) -> int:
                 (s.source, s.external_id, s.url, s.question, s.excerpt, s.posted_at)).fetchone()
             inserted += row["is_new"]
     return inserted
+
+
+def prune_off_topic() -> None:
+    """Applies today's topic filter to stored posts, so a better filter also cleans old data."""
+    rows = query("SELECT id, source, question, excerpt FROM signals")
+    bad = [r["id"] for r in rows if not is_relevant(r["excerpt"] if r["source"] == "youtube" else r["question"])]
+    with get_pool().connection() as conn:
+        conn.execute("DELETE FROM signals WHERE id = ANY(%s::uuid[])", (bad,))
 
 
 def expire_youtube(key: str) -> None:
@@ -122,6 +131,7 @@ def execute(run_id, settings: Settings, *, sources=None, models=None, writer=Non
             expire_youtube(settings.youtube_api_key)
         except ExternalError as exc:
             problems.append(str(exc))
+        prune_off_topic()
         regroup()
         models = configured_models(settings) if models is None else models
         if not models:

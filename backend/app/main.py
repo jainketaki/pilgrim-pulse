@@ -2,6 +2,7 @@
 import re
 import secrets
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -10,6 +11,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Header, HTTPEx
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -19,6 +21,7 @@ from .db import DatabaseNotConfigured, init_schema, query
 from .grouping import THEMES
 
 CODES = {401: "unauthorized", 404: "not_found", 409: "conflict", 422: "invalid_request", 503: "unavailable"}
+SUPPORTED_AT = 10  # keyword matches needed before a theme counts as more than weak evidence
 RECOMMENDATIONS = {
     "ingredient transparency": "Publish a plain-language ingredient list with the purpose of each active.",
     "brand-origin confusion": "State clearly where the brand is based and where products are made.",
@@ -108,7 +111,7 @@ def question_groups(theme: str | None = None, source: Literal["stackexchange", "
                     sort: Literal["score", "mentions", "latest"] = "score", limit: Limit = 30, offset: Offset = 0):
     order = {"score": "g.score", "mentions": "g.mentions", "latest": "g.latest_date"}[sort]
     return page(f"""{GROUP} WHERE (%s::text IS NULL OR g.theme = %s) AND (%s::text IS NULL OR EXISTS
-                (SELECT 1 FROM signals s WHERE s.group_id = g.id AND s.source = %s)) ORDER BY {order} DESC, g.id""",
+                (SELECT 1 FROM signals s WHERE s.group_id = g.id AND s.source = %s)) ORDER BY {order} DESC, g.score DESC, g.mentions DESC, g.question COLLATE "C" """,
                 (theme, theme, source, source), limit, offset)
 
 
@@ -164,7 +167,7 @@ def trust_insights():
     for theme, pattern in THEMES.items():
         found = [r for r in rows if re.search(pattern, f"{r['question']} {r['excerpt']}", re.I)]
         items.append({"theme": theme, "signal_count": len(found),
-                      "evidence_status": "none" if not found else "weak" if len(found) < 3 else "supported",
+                      "evidence_status": "none" if not found else "weak" if len(found) < SUPPORTED_AT else "supported",
                       "recommendation": RECOMMENDATIONS[theme] if found else None,
                       "signals": [{k: v for k, v in r.items() if k != "question"} for r in found[:5]]})
     return {"items": items, "total": len(items)}
@@ -200,3 +203,8 @@ def export(name: Literal["questions.csv", "share_of_voice.csv"]):
 
 
 app.include_router(api)
+
+# In production the built dashboard is served from the same address as the API.
+DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if DIST.is_dir():
+    app.mount("/", StaticFiles(directory=DIST, html=True))

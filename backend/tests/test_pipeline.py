@@ -55,6 +55,12 @@ def test_failed_answers_are_not_counted_as_absent(settings, client):
     assert client.get("/api/v1/citations").json()["items"][0]["is_brand_site"] is True
 
 
+def test_stored_off_topic_posts_are_removed(settings):
+    pipeline.store([signal(9, "How to stop reindeer skin from losing hair?")])
+    run(settings, FIRST)
+    assert query("SELECT count(*) AS n FROM signals")[0]["n"] == 2
+
+
 def test_a_failing_source_makes_the_run_partial(settings):
     def broken():
         raise ExternalError("X: HTTP 503")
@@ -100,3 +106,11 @@ def test_group_detail_returns_its_evidence(settings, client):
     run(settings, FIRST)
     group = client.get("/api/v1/question-groups").json()["items"][0]
     assert len(client.get(f"/api/v1/question-groups/{group['id']}").json()["signals"]) == group["mentions"] == 2
+
+
+def test_list_order_matches_the_stated_rank_when_scores_tie(settings, client):
+    words = ["zinc", "Biotin", "castor", "Keratin"]
+    run(settings, [signal(f"{w}{i}", f"Is {w} linked to hair loss?") for w in words for i in (1, 2)])
+    items = client.get("/api/v1/question-groups").json()["items"]
+    ranks = [int(g["recommendation_reason"].split("#")[1].split(":")[0]) for g in items]
+    assert len(items) == 4 and ranks == [1, 2, 3, 4]

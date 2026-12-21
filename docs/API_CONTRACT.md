@@ -46,6 +46,7 @@ type TrustInsight = { theme: string; signal_count: number; evidence_status: "non
 - **score**: mentions weighted by recency; the formula lives in one backend function.
 - **total_questions**: benchmark questions that got a valid answer in that run and model.
 - **share of voice**: `answers_mentioning / total_questions`. Brands can overlap, so shares need not sum to 100%.
+- **evidence_status**: `none` for 0 keyword matches, `weak` for 1-9, `supported` for 10 or more.
 - **deduplication**: unique `(source, external_id)`; RapidFuzz keeps near-identical
   wording in one group. The same question from two people counts as two mentions.
 
