@@ -67,3 +67,24 @@ processes: migrations, two live pipeline runs (76 new posts, then 0 new and 76 d
 - Not yet tested on Supabase, because no `DATABASE_URL` has been supplied.
 - Gemini, Groq and YouTube have not been called for real, because no keys have been supplied.
 - The dashboard still calls `/api/v1` and will show errors until it is updated in the frontend phase.
+
+## 2026-12-21: dashboard moved to API v2
+
+This resolves the limitation above about the dashboard still calling `/api/v1`.
+
+**Changed**
+- All calls use the `/api` routes and new response shapes. `VITE_API_BASE_URL` sets a separate API address.
+- Content Studio: Markdown preview, raw view, copy, download and evidence links.
+- Clear messages for outages, failed providers, partial runs, active runs and missing AI data.
+
+**Decisions**
+- `react-markdown` shows drafts because it does not run raw HTML written by an AI model.
+- Exports are fetched first, so a server error appears on the page instead of being saved as a file.
+
+**Verified:** build and lint pass, and 68 browser checks passed in Microsoft Edge, including stopping and
+restarting PostgreSQL. Charts and drafts were checked with made-up answers in a separate throwaway database,
+because no real AI data exists yet. None of it is in this repository.
+
+**Limitations**
+- The browser checks were run from a temporary script and are not part of the repository or CI.
+- The Docker image and the GitHub workflows have not been run yet.

@@ -82,5 +82,5 @@ type RunCounters = {  // empty while running; a crashed run may have only some k
 
 ## Changes from v1
 
-All paths moved from `/api/v1` to `/api`, and most field names changed. The dashboard in `frontend/` still uses
-v1 and must be updated to these types. Only `/api/v1/health` remains, because `render.yaml` checks it.
+All paths moved from `/api/v1` to `/api`, and most field names changed. The dashboard in `frontend/` uses
+v2. Only `/api/v1/health` remains, because `render.yaml` checks it.
