@@ -1,0 +1,172 @@
+import { useState } from 'react'
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Badge, Card, Empty, Load, SourceLink } from '../components/ui'
+import { formatDate, useApi, type AiAnswer, type Citation, type List, type ShareOfVoiceRow } from '../lib/api'
+
+const percent = (r: ShareOfVoiceRow) => Math.round((100 * r.answers_mentioning) / r.total_questions)
+const SERIES = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)']
+const tick = { fill: 'var(--color-muted)', fontSize: 12 }
+const tooltip = {
+  contentStyle: { background: 'var(--color-surface)', border: '1px solid var(--color-line)', borderRadius: 8 },
+  labelStyle: { color: 'var(--color-ink)' },
+  itemStyle: { color: 'var(--color-ink)' },
+}
+
+function Latest({ rows }: { rows: ShareOfVoiceRow[] }) {
+  const data = rows.map((r) => ({ ...r, percent: percent(r) })).sort((a, b) => b.percent - a.percent || a.brand.localeCompare(b.brand))
+  return (
+    <>
+      <div className="h-64">
+        <ResponsiveContainer>
+          <BarChart data={data} layout="vertical" margin={{ left: 8, right: 44 }}>
+            <XAxis type="number" domain={[0, 100]} hide />
+            <YAxis type="category" dataKey="brand" width={128} tick={tick} axisLine={false} tickLine={false} />
+            <Tooltip {...tooltip} cursor={{ fill: 'var(--color-page)' }} formatter={(v) => [`${v}%`, 'Answers naming the brand']} />
+            <Bar dataKey="percent" barSize={16} minPointSize={1} radius={[0, 4, 4, 0]} isAnimationActive={false}>
+              {data.map((r) => (
+                <Cell key={r.brand} fill={r.brand === 'Pilgrim' ? 'var(--series-1)' : 'var(--color-axis)'} />
+              ))}
+              <LabelList dataKey="percent" position="right" formatter={(v) => `${v}%`} fill="var(--color-ink)" fontSize={12} />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="text-sm text-muted">
+        {data[0].total_questions} answers measured on {formatDate(data[0].run_date)}.
+        {data[0].failed_questions > 0 && ` ${data[0].failed_questions} questions failed and are left out.`}
+      </p>
+    </>
+  )
+}
+
+function Trend({ rows, models }: { rows: ShareOfVoiceRow[]; models: string[] }) {
+  const byRun = new Map<string, Record<string, string | number>>()
+  for (const r of rows.filter((r) => r.brand === 'Pilgrim'))
+    byRun.set(r.run_id, { ...byRun.get(r.run_id), date: formatDate(r.run_date), [r.model]: percent(r) })
+  if (byRun.size < 2) return <Empty>A trend needs at least two measured runs. There {byRun.size === 1 ? 'is one' : 'are none'} so far.</Empty>
+  return (
+    <div className="h-64">
+      <ResponsiveContainer>
+        <LineChart data={[...byRun.values()]} margin={{ right: 16 }}>
+          <CartesianGrid vertical={false} stroke="var(--color-line)" />
+          <XAxis dataKey="date" tick={tick} stroke="var(--color-axis)" tickLine={false} />
+          <YAxis domain={[0, 100]} unit="%" tick={tick} width={44} axisLine={false} tickLine={false} />
+          <Tooltip {...tooltip} formatter={(v) => `${v}%`} />
+          {models.length > 1 && <Legend formatter={(v) => <span className="text-ink text-xs">{v}</span>} />}
+          {models.map((m, i) => (
+            <Line key={m} dataKey={m} stroke={SERIES[i % SERIES.length]} strokeWidth={2} dot={{ r: 4 }} connectNulls isAnimationActive={false} />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+function Answers() {
+  const [brand, setBrand] = useState('')
+  const state = useApi<List<AiAnswer>>(`/ai-answers?limit=40${brand ? `&brand=${encodeURIComponent(brand)}` : ''}`)
+  return (
+    <Card title="AI answers" note="The full recorded answers behind the numbers.">
+      <label className="flex items-center gap-2 text-sm">
+        Show
+        <select value={brand} onChange={(e) => setBrand(e.target.value)} className="rounded-md border border-line bg-surface px-2 py-1">
+          <option value="">all answers</option>
+          {['Pilgrim', 'Minimalist', 'Mamaearth', 'The Derma Co', 'Plum', 'WOW Skin Science'].map((b) => (
+            <option key={b} value={b}>answers naming {b}</option>
+          ))}
+        </select>
+      </label>
+      <Load state={state}>
+        {({ items }) =>
+          items.length ? (
+            <ul className="mt-3 divide-y divide-line">
+              {items.map((a) => (
+                <li key={a.id} className="py-3">
+                  <details>
+                    <summary className="cursor-pointer font-medium">{a.question}</summary>
+                    <p className="mt-3 max-w-prose text-sm whitespace-pre-wrap">{a.answer ?? 'This question failed, so there is no answer.'}</p>
+                    {a.cited_urls.length > 0 && (
+                      <p className="mt-3 flex flex-wrap gap-3 text-sm">
+                        {a.cited_urls.map((u, i) => <SourceLink key={u} url={u}>Source {i + 1}</SourceLink>)}
+                      </p>
+                    )}
+                  </details>
+                  <p className="mt-2 flex flex-wrap gap-2">
+                    <Badge>{a.model}</Badge>
+                    <Badge>{formatDate(a.asked_at)}</Badge>
+                    <Badge>{a.status === 'failed' ? 'Failed' : a.brands_mentioned.join(', ') || 'No tracked brand named'}</Badge>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty>No recorded answers match.</Empty>
+          )
+        }
+      </Load>
+    </Card>
+  )
+}
+
+export function Visibility() {
+  const share = useApi<List<ShareOfVoiceRow>>('/share-of-voice')
+  const citations = useApi<List<Citation>>('/citations?limit=12')
+  return (
+    <div className="grid gap-5">
+      <Load state={share}>
+        {({ items }) => {
+          const version = items.at(-1)?.benchmark_version
+          const valid = items.filter((r) => r.total_questions > 0 && r.benchmark_version === version)
+          const models = [...new Set(valid.map((r) => r.model))].sort()
+          if (!models.length)
+            return (
+              <Card title="Share of voice">
+                <Empty>AI visibility has not been measured yet. It is recorded on the next run that has a Gemini or Groq key.</Empty>
+              </Card>
+            )
+          return (
+            <>
+              <div className="grid gap-5 lg:grid-cols-2">
+                {models.map((m) => {
+                  const last = valid.filter((r) => r.model === m).at(-1)!
+                  return (
+                    <Card key={m} title={m} note="Share of answers that name each brand. An answer can name several.">
+                      <Latest rows={valid.filter((r) => r.model === m && r.run_id === last.run_id)} />
+                    </Card>
+                  )
+                })}
+              </div>
+              <Card title="Pilgrim over time" note={`Same fixed questions every run (benchmark ${version}).`}>
+                <Trend rows={valid} models={models} />
+              </Card>
+            </>
+          )
+        }}
+      </Load>
+      <Card title="Sources the AI models cite" note="Websites used in recorded answers. Only models with web search give sources.">
+        <Load state={citations}>
+          {({ items }) =>
+            items.length ? (
+              <table className="w-full text-sm">
+                <thead className="text-left text-muted">
+                  <tr><th className="py-2 font-medium">Website</th><th className="py-2 text-right font-medium">Answers citing it</th></tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {items.map((c) => (
+                    <tr key={c.domain}>
+                      <td className="py-2">{c.domain} {c.is_brand_site && <Badge>Pilgrim site</Badge>}</td>
+                      <td className="py-2 text-right tabular-nums">{c.answers_citing}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <Empty>No citations recorded yet.</Empty>
+            )
+          }
+        </Load>
+      </Card>
+      <Answers />
+    </div>
+  )
+}
