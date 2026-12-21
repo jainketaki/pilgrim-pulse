@@ -3,6 +3,7 @@
 Every week, this system finds what people ask about hair fall and hair growth, checks how often AI assistants
 name Pilgrim and five competitors, and drafts content for the top questions.
 
+- [Project status and limitations](docs/PROJECT_STATUS.md)
 - [How each part works](docs/MODULES.md)
 - [API contract](docs/API_CONTRACT.md)
 - [Build log and limitations](BUILD_LOG.md)
