@@ -1,0 +1,7 @@
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+psycopg[binary,pool]==3.3.10
+httpx==0.29.0
+pydantic-settings==2.16.4
+scikit-learn==1.9.1
+rapidfuzz==4.0.1

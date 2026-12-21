@@ -1,0 +1,41 @@
+"""Stack Exchange: official, free API that works without a key."""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+from ..http import request_json
+from ..text import clean, is_relevant
+from .base import RawSignal
+
+URL = "https://api.stackexchange.com/2.3/search/advanced"
+SITES = ("medicalsciences", "skeptics", "lifehacks", "biology")
+
+
+def parse(site: str, items: list[dict]) -> list[RawSignal]:
+    found = []
+    for item in items:
+        title = clean(item["title"])
+        # The title must be on topic: bodies often mention hair only in passing.
+        if is_relevant(title):
+            found.append(RawSignal(
+                source="stackexchange", external_id=f"{site}:{item['question_id']}", url=item["link"],
+                question=title[:300], excerpt=clean(item.get("body", ""))[:500] or title,
+                posted_at=datetime.fromtimestamp(item["creation_date"], timezone.utc)))
+    return found
+
+
+def _fetch_site(site: str, key: str) -> list[RawSignal]:
+    found: list[RawSignal] = []
+    params = {"site": site, "q": "hair", "sort": "creation", "order": "desc",
+              "pagesize": 100, "filter": "withbody", **({"key": key} if key else {})}
+    for page in range(1, 4):
+        data = request_json("GET", URL, service=f"Stack Exchange ({site})", params={**params, "page": page})
+        found += parse(site, data.get("items", []))
+        if not data.get("has_more") or data.get("backoff"):
+            break
+    return found
+
+
+def fetch(key: str = "") -> list[RawSignal]:
+    # One worker per site, so no site ever gets two requests at once.
+    with ThreadPoolExecutor(len(SITES)) as pool:
+        return [s for found in pool.map(lambda site: _fetch_site(site, key), SITES) for s in found]

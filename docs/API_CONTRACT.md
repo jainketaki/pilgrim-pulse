@@ -46,7 +46,8 @@ type TrustInsight = { theme: string; signal_count: number; evidence_status: "non
 - **score**: mentions weighted by recency; the formula lives in one backend function.
 - **total_questions**: benchmark questions that got a valid answer in that run and model.
 - **share of voice**: `answers_mentioning / total_questions`. Brands can overlap, so shares need not sum to 100%.
-- **deduplication**: unique `(source, external_id)`; near-duplicates are also merged by RapidFuzz.
+- **deduplication**: unique `(source, external_id)`; RapidFuzz keeps near-identical
+  wording in one group. The same question from two people counts as two mentions.
 
 ## CSV columns (fixed by the assignment)
 - `questions.csv`: `group_id,question,mentions,latest_date,example_urls`
