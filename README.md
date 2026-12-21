@@ -39,10 +39,27 @@ Tests: `python -m pytest` in `backend`; `npm run lint` and `npm run build` in `f
 ## Deploy
 
 1. Create a Supabase project and copy its connection pooler URL.
-2. Add `DATABASE_URL`, `GEMINI_API_KEY`, `GROQ_API_KEY` and `YOUTUBE_API_KEY` as GitHub Actions secrets.
+2. Add `DATABASE_URL`, `GEMINI_API_KEY` and `GROQ_API_KEY` as GitHub Actions secrets.
 3. On Render, create a Blueprint from this repository and enter the same values.
 4. In GitHub Actions, run **Weekly pipeline** once. After that it runs every Monday at 09:00 IST.
 
 ## Outputs
 
-`output/questions.csv`, `output/share_of_voice.csv` and `output/content/` are rewritten by each weekly run.
+Each weekly run rewrites these files:
+
+| File | Contents |
+|---|---|
+| `output/questions.csv` | Top 30 question groups with source links |
+| `output/share_of_voice.csv` | Brand mentions per run, model and brand |
+| `output/content/` | Three content drafts |
+| `output/strategic_recommendations.md` | Action matrix and content priorities |
+
+`output/GEO_IMPACT_REPORT.md` is a dated baseline report and is not rewritten. `output/experiments/` holds a small
+simulation that is separate from the benchmark.
+
+To change an edited draft, edit it in `backend/editorial`, then run `python -m app.editorial` in `backend`.
+
+## Data limits
+
+Consumer posts come from Stack Exchange. Reddit needs approved access, and YouTube's rules do not allow counting
+comments across channels. See the [build log](BUILD_LOG.md).
