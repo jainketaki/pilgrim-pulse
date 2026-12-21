@@ -29,6 +29,11 @@
           "type": "brand_page",
           "text": "The 100 ml page says the 28-day claim comes from a study of 32 people. We did not find the number of people on the 30 ml page, or for the “Consumer Study” percentages.",
           "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-advanced-hair-growth-serum-100-ml"
+        },
+        {
+          "type": "brand_page",
+          "text": "Web research, 21 Dec 2026: Pilgrim's own blog says to expect 12 to 16 weeks of use, and that shedding often increases in the first 4 to 6 weeks. The product page advertises less hair fall in 14 days.",
+          "url": "https://discoverpilgrim.com/blogs/discover-beauty-secrets/best-redensyl-hair-serum-india"
         }
       ],
       "questions": [
@@ -37,7 +42,7 @@
         "v1-q20"
       ],
       "explanation": "Several timelines on one page may make it hard for shoppers and AI models to repeat one clear, believable answer. Not tested.",
-      "business_action": "Agree one results timeline and use it on every page. Beside each result claim, show the number of people, length and type of study, and publish a plain summary of the study. Ask regulatory to review “stops hair loss” and “helping with Alopecia”.",
+      "business_action": "Agree one results timeline and use it on every page, including the blog, which now contradicts the product page. Beside each result claim, show the number of people, length and type of study, and publish a plain summary of the study. Ask regulatory to review “stops hair loss” and “helping with Alopecia”.",
       "content_action": "Publish the serum guide draft, with an honest timeline and what to do if nothing changes.",
       "kpi": "Result claims that show study size and length beside them; share of AI answers naming Pilgrim on these questions."
     },
@@ -72,8 +77,8 @@
         "v1-q05",
         "v1-q20"
       ],
-      "explanation": "The models may be using older product versions, retailer pages or guesses. The answers do not say which.",
-      "business_action": "Keep one checked fact sheet per product (ingredients, strengths, fragrance, price per ml, where it is made) and use the same wording on Pilgrim's site and retailer listings.",
+      "explanation": "The models may be using older product versions, retailer pages or guesses. The answers do not say which. A 2024 Inc42 profile also uses “FDA-approved”, so press coverage is one possible source. In a 2021 interview the founder referred to the Maharashtra FDA, a state regulator.",
+      "business_action": "Keep one checked fact sheet per product (ingredients, strengths, fragrance, price per ml, where it is made) and use the same wording on Pilgrim's site and retailer listings. Confirm what “FDA-approved” refers to, then ask publications to correct it if needed.",
       "content_action": "Put a short “Product facts” block near the top of each product page, with matching Product structured data.",
       "kpi": "Share of Pilgrim-naming answers with a wrong product fact, checked by hand each month."
     },
@@ -100,13 +105,18 @@
           "type": "brand_page",
           "text": "Pilgrim's page already lists every ingredient with its source and purpose, and prints the Redensyl, Anagain and Capilia percentages.",
           "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum"
+        },
+        {
+          "type": "brand_page",
+          "text": "Web research, 21 Dec 2026: Pilgrim's own blog names Minimalist's serum “Best for concentration transparency”.",
+          "url": "https://discoverpilgrim.com/blogs/discover-beauty-secrets/best-redensyl-hair-serum-india"
         }
       ],
       "questions": [
         "v1-q08"
       ],
       "explanation": "The information exists on single product pages, but we found no sign that AI models connect it with the brand as a whole. Not tested.",
-      "business_action": "Create one ingredient transparency page for the whole hair range: what each active does, its strength, who supplies it and what evidence exists.",
+      "business_action": "Create one ingredient transparency page for the whole hair range: what each active does, its strength, who supplies it and what evidence exists. Correct the blog so it also states that Pilgrim prints its own percentages.",
       "content_action": "Write an ingredient explainer that separates evidence for an ingredient from evidence for the finished product.",
       "kpi": "Answers naming Pilgrim on the transparency question."
     },
@@ -244,7 +254,7 @@
         "v1-q04",
         "v1-q17"
       ],
-      "explanation": "None of the collected posts shows confusion about Pilgrim's origin. The pages do not say where the Korean-named ingredients are sourced.",
+      "explanation": "None of the collected posts shows confusion about Pilgrim's origin. The pages do not say where the Korean-named ingredients are sourced. In a 2021 interview the company said it sources ingredients from places such as Jeju Island in South Korea, but that article describes the wider range and does not say which hair products use them.",
       "business_action": "First ask customers whether they are confused. If they are, move “Made in India, inspired by Korean ingredients” near the product name and say where each named ingredient is sourced.",
       "content_action": "Add the origin answer to the brand FAQ. The serum guide draft already has a short version.",
       "kpi": "Share of surveyed customers who can say where Pilgrim products are made."
@@ -267,13 +277,23 @@
           "type": "brand_page",
           "text": "The questions on the page do not explain refunds or what to do after a bad reaction. It links to a refund policy, which we did not read because the site asks automated tools not to.",
           "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum"
+        },
+        {
+          "type": "brand_page",
+          "text": "Web research, 21 Dec 2026: Pilgrim has a grievance page: acknowledgement within 48 hours, first assessment 3 to 5 business days later, and resolution typically within 15 business days. We found no link to it in the serum page.",
+          "url": "https://discoverpilgrim.com/pages/grievance-redressal-mechanism"
+        },
+        {
+          "type": "brand_page",
+          "text": "Web research, 21 Dec 2026: The 28-day money-back guarantee on the serum has ended. It covered purchases up to 17 September 2024, with claims until 30 November 2024.",
+          "url": "https://discoverpilgrim.com/pages/money-back-guarantee"
         }
       ],
       "questions": [],
-      "explanation": "We have no complaints about Pilgrim in the data, so we cannot say that customers are unhappy.",
-      "business_action": "Add a visible “If it is not working for you” section: stop-use advice, who to contact, reply time and refund terms.",
+      "explanation": "We have no complaints about Pilgrim in the collected posts. Web search showed a few single complaints, which cannot tell us how common problems are.",
+      "business_action": "Link the existing grievance steps and reply times from every hair product page, in a visible “If it is not working for you” section with stop-use advice and return terms. Review whether to bring back a guarantee, using refund cost data.",
       "content_action": "Cover disappointing results openly in the serum guide.",
-      "kpi": "First reply time and share of complaints solved, from Pilgrim's own support data."
+      "kpi": "Hair product pages that link to the grievance steps; first reply time and share of complaints solved, from Pilgrim's own support data."
     },
     {
       "id": "inclusive-haircare",

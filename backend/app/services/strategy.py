@@ -64,7 +64,8 @@ def markdown(db: Database) -> str:
              "- **Observed** means the collected data shows it. **Hypothesis** means it still needs checking with customers.",
              "- Consumer posts are about haircare in general. None is a complaint about Pilgrim.",
              "- Models without web search answer from memory. They indicate visibility, and are not live search rankings.",
-             "- Pilgrim's website shows what the brand says, not independent proof. None of these actions has been carried out.", ""]
+             "- Pilgrim's website shows what the brand says, not independent proof. None of these actions has been carried out.",
+             "- **Web research** marks supplementary findings read by hand. Sources and limits are in `PUBLIC_WEB_RESEARCH.md`.", ""]
     lines += ["## Action matrix", "", "| Concern | Evidence | Visibility gap | Business improvement | Content | KPI |", "|---|---|---|---|---|---|"]
     for i in data["items"]:
         asked, ours = sum(q["answers"] for q in i["questions"]), sum(q["pilgrim_answers"] for q in i["questions"])

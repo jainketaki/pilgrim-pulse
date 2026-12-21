@@ -6,19 +6,20 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 - Consumer posts are about haircare in general. None is a complaint about Pilgrim.
 - Models without web search answer from memory. They indicate visibility, and are not live search rankings.
 - Pilgrim's website shows what the brand says, not independent proof. None of these actions has been carried out.
+- **Web research** marks supplementary findings read by hand. Sources and limits are in `PUBLIC_WEB_RESEARCH.md`.
 
 ## Action matrix
 
 | Concern | Evidence | Visibility gap | Business improvement | Content | KPI |
 |---|---|---|---|---|---|
-| Does this product really do what it claims? | Observed, posts: 13 | Pilgrim in 4 of 13 answers | Agree one results timeline and use it on every page. Beside each result claim, show the number of people, length and type of study, and publish a plain summary of the study. Ask regulatory to review “stops hair loss” and “helping with Alopecia”. | Publish the serum guide draft, with an honest timeline and what to do if nothing changes. | Result claims that show study size and length beside them; share of AI answers naming Pilgrim on these questions. |
-| AI answers give details about Pilgrim that its own pages do not support | Observed | Pilgrim in 6 of 20 answers | Keep one checked fact sheet per product (ingredients, strengths, fragrance, price per ml, where it is made) and use the same wording on Pilgrim's site and retailer listings. | Put a short “Product facts” block near the top of each product page, with matching Product structured data. | Share of Pilgrim-naming answers with a wrong product fact, checked by hand each month. |
-| Which brands are open about their ingredients? | Observed, posts: 2 | Pilgrim in 0 of 5 answers | Create one ingredient transparency page for the whole hair range: what each active does, its strength, who supplies it and what evidence exists. | Write an ingredient explainer that separates evidence for an ingredient from evidence for the finished product. | Answers naming Pilgrim on the transparency question. |
+| Does this product really do what it claims? | Observed, posts: 13 | Pilgrim in 4 of 13 answers | Agree one results timeline and use it on every page, including the blog, which now contradicts the product page. Beside each result claim, show the number of people, length and type of study, and publish a plain summary of the study. Ask regulatory to review “stops hair loss” and “helping with Alopecia”. | Publish the serum guide draft, with an honest timeline and what to do if nothing changes. | Result claims that show study size and length beside them; share of AI answers naming Pilgrim on these questions. |
+| AI answers give details about Pilgrim that its own pages do not support | Observed | Pilgrim in 6 of 20 answers | Keep one checked fact sheet per product (ingredients, strengths, fragrance, price per ml, where it is made) and use the same wording on Pilgrim's site and retailer listings. Confirm what “FDA-approved” refers to, then ask publications to correct it if needed. | Put a short “Product facts” block near the top of each product page, with matching Product structured data. | Share of Pilgrim-naming answers with a wrong product fact, checked by hand each month. |
+| Which brands are open about their ingredients? | Observed, posts: 2 | Pilgrim in 0 of 5 answers | Create one ingredient transparency page for the whole hair range: what each active does, its strength, who supplies it and what evidence exists. Correct the blog so it also states that Pilgrim prints its own percentages. | Write an ingredient explainer that separates evidence for an ingredient from evidence for the finished product. | Answers naming Pilgrim on the transparency question. |
 | AI web search finds other sites before Pilgrim's own | Observed | Pilgrim in 3 of 16 answers | Add real buyer questions and the returns policy to the structured data on product pages, with fair answers. Offer the guides that search returned most often accurate product facts and samples for honest review. | Publish the three guides on Pilgrim's own site, each answering one buyer question directly. | Answers whose sources include discoverpilgrim.com. |
 | Which shampoo should I use for hair fall? | Observed | Pilgrim in 0 of 20 answers | Check whether the shampoo appears in the independent lists that the web search model reads, such as Nykaa, Health Shots and Outlook. Where it is missing, offer samples for honest review, not paid placement. | Publish guidance on what a shampoo can and cannot do for hair fall, including hard water and dandruff. | Answers naming Pilgrim across the four shampoo questions. |
 | Is it worth the money? | Observed, posts: 3 | Pilgrim in 2 of 9 answers | Correct the two prices for the 100 ml pack. Show cost per month at the recommended use once the daily amount is confirmed. | Explain which steps of a routine are optional, so people can spend less. | Price differences between pages (target zero); answers naming Pilgrim on the under ₹700 question. |
 | Is Pilgrim Korean or Indian? | Hypothesis, posts: 0 | Pilgrim in 3 of 10 answers | First ask customers whether they are confused. If they are, move “Made in India, inspired by Korean ingredients” near the product name and say where each named ingredient is sourced. | Add the origin answer to the brand FAQ. The serum guide draft already has a short version. | Share of surveyed customers who can say where Pilgrim products are made. |
-| What can I do if it does not work or irritates my scalp? | Hypothesis, posts: 0 | Not measured | Add a visible “If it is not working for you” section: stop-use advice, who to contact, reply time and refund terms. | Cover disappointing results openly in the serum guide. | First reply time and share of complaints solved, from Pilgrim's own support data. |
+| What can I do if it does not work or irritates my scalp? | Hypothesis, posts: 0 | Not measured | Link the existing grievance steps and reply times from every hair product page, in a visible “If it is not working for you” section with stop-use advice and return terms. Review whether to bring back a guarantee, using refund cost data. | Cover disappointing results openly in the serum guide. | Hair product pages that link to the grievance steps; first reply time and share of complaints solved, from Pilgrim's own support data. |
 | Is this right for my hair, age or gender? | Hypothesis, posts: 1 | Pilgrim in 3 of 15 answers | Add a small “Who it is for, and who should ask a doctor first” table to each hair product page, covering pregnancy and breastfeeding after medical review. | Write a beginner routine for men and for women that differs only where the evidence does. | Answers naming Pilgrim on the curly hair and postpartum questions. |
 
 ## Content priorities
@@ -49,6 +50,7 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 - Consumer post: A person asks whether a hair loss shampoo helps after a watchdog stopped its adverts for lack of evidence. The post is about another brand. [Source](https://skeptics.stackexchange.com/questions/42358)
 - Brand website: One page says “Reduces Hairfall in 14 Days” and “New Hair Growth in 28 Days”, and also says hair fall “may take several weeks to slow down” and to use it for “at least three months”. [Source](https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum)
 - Brand website: The 100 ml page says the 28-day claim comes from a study of 32 people. We did not find the number of people on the 30 ml page, or for the “Consumer Study” percentages. [Source](https://discoverpilgrim.com/products/3-redensyl-4-anagain-advanced-hair-growth-serum-100-ml)
+- Brand website: Web research, 21 Dec 2026: Pilgrim's own blog says to expect 12 to 16 weeks of use, and that shedding often increases in the first 4 to 6 weeks. The product page advertises less hair fall in 14 days. [Source](https://discoverpilgrim.com/blogs/discover-beauty-secrets/best-redensyl-hair-serum-india)
 
 | Buyer question | Answers | Name Pilgrim | Most named competitor |
 |---|---|---|---|
@@ -58,7 +60,7 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 **Possible explanation:** Several timelines on one page may make it hard for shoppers and AI models to repeat one clear, believable answer. Not tested.
 
-**Business action:** Agree one results timeline and use it on every page. Beside each result claim, show the number of people, length and type of study, and publish a plain summary of the study. Ask regulatory to review “stops hair loss” and “helping with Alopecia”.
+**Business action:** Agree one results timeline and use it on every page, including the blog, which now contradicts the product page. Beside each result claim, show the number of people, length and type of study, and publish a plain summary of the study. Ask regulatory to review “stops hair loss” and “helping with Alopecia”.
 
 **Content action:** Publish the serum guide draft, with an honest timeline and what to do if nothing changes.
 
@@ -81,9 +83,9 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 | What is the best affordable hair serum for thinning hair under 700 rupees? | 5 | 1 | Minimalist (2) |
 | Which non-minoxidil hair serum should I buy in India? | 4 | 2 | Minimalist (2) |
 
-**Possible explanation:** The models may be using older product versions, retailer pages or guesses. The answers do not say which.
+**Possible explanation:** The models may be using older product versions, retailer pages or guesses. The answers do not say which. A 2024 Inc42 profile also uses “FDA-approved”, so press coverage is one possible source. In a 2021 interview the founder referred to the Maharashtra FDA, a state regulator.
 
-**Business action:** Keep one checked fact sheet per product (ingredients, strengths, fragrance, price per ml, where it is made) and use the same wording on Pilgrim's site and retailer listings.
+**Business action:** Keep one checked fact sheet per product (ingredients, strengths, fragrance, price per ml, where it is made) and use the same wording on Pilgrim's site and retailer listings. Confirm what “FDA-approved” refers to, then ask publications to correct it if needed.
 
 **Content action:** Put a short “Product facts” block near the top of each product page, with matching Product structured data.
 
@@ -99,6 +101,7 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 - AI answer: On the transparency question, answers named Minimalist, Plum, Mamaearth and WOW Skin Science, but never Pilgrim. Gemini says Minimalist is “transparent about percentages”.
 - AI answer: In the two runs of 21 Dec 2026, words about transparency appeared beside Minimalist in 10 of the 30 answers naming it, and beside Pilgrim in none of 14. Pilgrim was described more often as affordable or toxin-free.
 - Brand website: Pilgrim's page already lists every ingredient with its source and purpose, and prints the Redensyl, Anagain and Capilia percentages. [Source](https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum)
+- Brand website: Web research, 21 Dec 2026: Pilgrim's own blog names Minimalist's serum “Best for concentration transparency”. [Source](https://discoverpilgrim.com/blogs/discover-beauty-secrets/best-redensyl-hair-serum-india)
 
 | Buyer question | Answers | Name Pilgrim | Most named competitor |
 |---|---|---|---|
@@ -106,7 +109,7 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 **Possible explanation:** The information exists on single product pages, but we found no sign that AI models connect it with the brand as a whole. Not tested.
 
-**Business action:** Create one ingredient transparency page for the whole hair range: what each active does, its strength, who supplies it and what evidence exists.
+**Business action:** Create one ingredient transparency page for the whole hair range: what each active does, its strength, who supplies it and what evidence exists. Correct the blog so it also states that Pilgrim prints its own percentages.
 
 **Content action:** Write an ingredient explainer that separates evidence for an ingredient from evidence for the finished product.
 
@@ -201,7 +204,7 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 | Which Indian brands make a good Redensyl hair serum? | 6 | 2 | Minimalist (3) |
 | Which Indian D2C brands are best for hair care? | 4 | 1 | Mamaearth (4) |
 
-**Possible explanation:** None of the collected posts shows confusion about Pilgrim's origin. The pages do not say where the Korean-named ingredients are sourced.
+**Possible explanation:** None of the collected posts shows confusion about Pilgrim's origin. The pages do not say where the Korean-named ingredients are sourced. In a 2021 interview the company said it sources ingredients from places such as Jeju Island in South Korea, but that article describes the wider range and does not say which hair products use them.
 
 **Business action:** First ask customers whether they are confused. If they are, move “Made in India, inspired by Korean ingredients” near the product name and say where each named ingredient is sourced.
 
@@ -218,14 +221,16 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 - Collected consumer posts that match this theme: 0.
 - Brand website: The page gives an email address and phone number, and tells people to see a dermatologist if heavy hair fall continues. [Source](https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum)
 - Brand website: The questions on the page do not explain refunds or what to do after a bad reaction. It links to a refund policy, which we did not read because the site asks automated tools not to. [Source](https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum)
+- Brand website: Web research, 21 Dec 2026: Pilgrim has a grievance page: acknowledgement within 48 hours, first assessment 3 to 5 business days later, and resolution typically within 15 business days. We found no link to it in the serum page. [Source](https://discoverpilgrim.com/pages/grievance-redressal-mechanism)
+- Brand website: Web research, 21 Dec 2026: The 28-day money-back guarantee on the serum has ended. It covered purchases up to 17 September 2024, with claims until 30 November 2024. [Source](https://discoverpilgrim.com/pages/money-back-guarantee)
 
-**Possible explanation:** We have no complaints about Pilgrim in the data, so we cannot say that customers are unhappy.
+**Possible explanation:** We have no complaints about Pilgrim in the collected posts. Web search showed a few single complaints, which cannot tell us how common problems are.
 
-**Business action:** Add a visible “If it is not working for you” section: stop-use advice, who to contact, reply time and refund terms.
+**Business action:** Link the existing grievance steps and reply times from every hair product page, in a visible “If it is not working for you” section with stop-use advice and return terms. Review whether to bring back a guarantee, using refund cost data.
 
 **Content action:** Cover disappointing results openly in the serum guide.
 
-**How to measure it:** First reply time and share of complaints solved, from Pilgrim's own support data.
+**How to measure it:** Hair product pages that link to the grievance steps; first reply time and share of complaints solved, from Pilgrim's own support data.
 
 ## 9. Is this right for my hair, age or gender?
 

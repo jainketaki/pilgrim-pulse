@@ -16,7 +16,7 @@ If a brand does not publish these details, ask for them.
 | Ingredient | What it is | What to keep in mind |
 |---|---|---|
 | Redensyl | A branded blend that includes larch wood and tea leaf extracts | Much of the research shared by brands comes from its maker |
-| Anagain | Pea sprout extract | Look for a test of the finished serum |
+| Anagain | Pea sprout extract | One study cited in a 2025 review had only 20 volunteers. Look for a test of the finished serum |
 | Rosemary | A plant extract or oil | Essential oil can irritate skin if it is not diluted |
 | Minoxidil | A medicine, not a cosmetic | Ask a doctor whether it suits you |
 
@@ -24,7 +24,7 @@ A higher percentage is not always better. It only helps you compare products tha
 
 ## What is a realistic timeline?
 
-Some product pages mention changes in 14 or 28 days. Treat those as the earliest reports. Pilgrim's own serum page, for example, mentions 28 days but also advises at least three months of use and says that hair fall may take several weeks to slow down.
+Some product pages mention changes in 14 or 28 days. Treat those as the earliest reports. Pilgrim's own serum page, for example, mentions 28 days but also advises at least three months of use and says that hair fall may take several weeks to slow down. Its blog says 12 to 16 weeks. Go by the longer figure.
 
 ## How do I compare the cost?
 
@@ -43,7 +43,7 @@ You do not need a full range. A mild shampoo, a conditioner and, if you choose, 
 
 1. Stop at once if you get burning, swelling or a rash, and see a doctor if it does not settle.
 2. If nothing has changed after about three months of regular use, stop spending on it and see a dermatologist.
-3. Keep the bottle and the bill, and contact the brand. A good brand will tell you how it handles complaints and refunds.
+3. Keep the bottle and the bill, and contact the brand. A good brand will tell you how it handles complaints and refunds. Pilgrim's site says it acknowledges complaints within 48 hours and typically resolves them within 15 business days, and that it accepts returns only in specific cases. Its 28-day refund offer on the serum has ended, so check the return terms before you buy.
 
 ## Common questions
 
@@ -57,6 +57,9 @@ You do not need a full range. A mild shampoo, a conditioner and, if you choose, 
 
 - [American Academy of Dermatology: Tips for managing hair loss](https://www.aad.org/public/diseases/hair-loss/treatment/tips)
 - [MedlinePlus: Hair loss](https://medlineplus.gov/ency/article/003246.htm)
+- [International Journal of Trichology, 2025: Topical alternatives for hair loss](https://pmc.ncbi.nlm.nih.gov/articles/PMC12251978)
+- [Pilgrim blog: Redensyl serums (what the brand says)](https://discoverpilgrim.com/blogs/discover-beauty-secrets/best-redensyl-hair-serum-india)
+- [Pilgrim grievance steps](https://discoverpilgrim.com/pages/grievance-redressal-mechanism) and [FAQ](https://discoverpilgrim.com/pages/faq)
 - [Pilgrim serum page, 30 ml and 50 ml (what the brand says)](https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum)
 - [Pilgrim hair fall shampoo page (what the brand says)](https://discoverpilgrim.com/products/redensyl-anagain-hairfall-control-shampoo-400ml)
 
@@ -71,7 +74,7 @@ You do not need a full range. A mild shampoo, a conditioner and, if you choose, 
 - **Where to publish:** a buying guide linked from the serum collection.
 - **Internal links:** serum pages, hair fall guide, origin page, contact and returns page.
 - **Structured data:** Article. Keep Product and Offer data on the product pages, where the price is updated.
-- **Needs review:** brand team for origin, prices and refund wording. Regulatory for the ingredient table and mention of minoxidil. A dermatologist for the safety advice. Product science should supply study details that can be linked.
+- **Needs review:** brand team for origin, prices and refund wording. Regulatory for the ingredient table and mention of minoxidil. A dermatologist for the safety advice. Product science should supply study details that can be linked, and settle the timeline: the product page says 14 days, the blog says 12 to 16 weeks. The ended refund offer is described at <https://discoverpilgrim.com/pages/money-back-guarantee>.
 
 ## Source discussions
 

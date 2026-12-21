@@ -32,7 +32,7 @@ They look similar in the shower drain, but they are different problems.
 5. **Eat regular meals** with protein and iron, such as dal, eggs, paneer, leafy greens and beans.
 6. **Do not smoke.** Smoking can make hair loss worse.
 
-A serum is optional. If you want to try one, change one thing at a time so you can tell what made a difference.
+A serum is optional. A 2025 review of newer serum ingredients found that most studies were small and often lacked a proper comparison group. If you want to try one, change one thing at a time so you can tell what made a difference.
 
 ## How long before I see a change?
 
@@ -56,6 +56,7 @@ Book a visit if hair fall is sudden, comes with bald patches or a sore scalp, fo
 - [American Academy of Dermatology: Do you have hair loss or hair shedding?](https://www.aad.org/public/diseases/hair-loss/insider/shedding)
 - [American Academy of Dermatology: Tips for managing hair loss](https://www.aad.org/public/diseases/hair-loss/treatment/tips)
 - [MedlinePlus: Hair loss](https://medlineplus.gov/ency/article/003246.htm)
+- [International Journal of Trichology, 2025: Topical alternatives for hair loss](https://pmc.ncbi.nlm.nih.gov/articles/PMC12251978)
 
 *Last reviewed: 21 December 2026. General information, not medical advice.*
 
