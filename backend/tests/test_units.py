@@ -20,7 +20,7 @@ from app.services.drafts import has_medical_claim, write_checked
 from app.services.grouping import detect_intent, group_questions, is_near_duplicate
 from app.services.trust import CONCERNS
 from app.services.text import extract_question, is_relevant
-from conftest import make_settings
+from conftest import make_settings, with_database
 
 
 def mentioned(text):
@@ -212,3 +212,8 @@ def test_different_words_for_one_idea_are_grouped():
 ])
 def test_trust_concerns(text, expected):
     assert [name for name, c in CONCERNS.items() if re.search(c.pattern, text, re.I)] == expected
+
+
+def test_test_database_address_keeps_a_linux_socket_path():
+    assert with_database("postgresql://postgres:@/postgres?host=/tmp/pg/data", "x") == "postgresql://postgres:@/x?host=/tmp/pg/data"
+    assert with_database("postgresql://postgres:@127.0.0.1:5432/postgres", "x") == "postgresql://postgres:@127.0.0.1:5432/x"

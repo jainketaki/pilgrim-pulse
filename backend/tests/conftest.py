@@ -1,5 +1,6 @@
 """Database tests use a real, temporary PostgreSQL server, never a mock."""
 import os
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 import psycopg
@@ -32,12 +33,17 @@ def server(tmp_path_factory):
     instance.cleanup()
 
 
+def with_database(server: str, name: str) -> str:
+    """Changes only the database name. On Linux the address ends with a socket path, which also contains slashes."""
+    return urlsplit(server)._replace(path="/" + name).geturl()
+
+
 @pytest.fixture(scope="session")
 def database_url(server):
     name = f"test_{uuid4().hex}"
     with psycopg.connect(server, autocommit=True) as conn:
         conn.execute(f"CREATE DATABASE {name}")
-    yield psycopg.conninfo.make_conninfo(server, dbname=name) if "://" not in server else server.rsplit("/", 1)[0] + "/" + name
+    yield with_database(server, name)
     with psycopg.connect(server, autocommit=True) as conn:
         conn.execute(f"DROP DATABASE {name} WITH (FORCE)")
 
