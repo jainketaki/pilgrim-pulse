@@ -17,8 +17,9 @@ def collectors(settings: Settings) -> dict:
     youtube_key = settings.youtube_api_key.get_secret_value()
     return {
         "stackexchange": lambda: stackexchange.fetch(settings.stackexchange_key.get_secret_value()),
-        "youtube": (lambda: youtube.fetch(youtube_key)) if youtube_key else "not_configured",
-        # No Reddit client exists until access is authorized.
+        "youtube": "disabled" if not settings.youtube_enabled else
+                   (lambda: youtube.fetch(youtube_key)) if youtube_key else "not_configured",
+        # To add Reddit once access is granted: write providers/reddit.py with fetch() -> list[RawSignal] and use it here.
         "reddit": "not_configured" if settings.reddit_enabled else "disabled",
     }
 

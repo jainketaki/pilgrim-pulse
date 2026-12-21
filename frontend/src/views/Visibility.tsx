@@ -156,13 +156,13 @@ export function Visibility() {
           )
         }}
       </Load>
-      <Card title="Sources the AI models cite" note="Websites used in recorded answers. Only models with web search give sources.">
+      <Card title="Sources behind the AI answers" note="Websites returned by the AI model's own web search. Models without web search give no sources.">
         <Load state={state}>
           {({ cited_sources: items }) =>
             items.length ? (
               <table className="w-full text-sm">
                 <thead className="text-left text-muted">
-                  <tr><th className="py-2 font-medium">Website</th><th className="py-2 text-right font-medium">Answers citing it</th></tr>
+                  <tr><th className="py-2 font-medium">Website</th><th className="py-2 text-right font-medium">Answers using it</th></tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {items.map((c) => (
@@ -174,13 +174,13 @@ export function Visibility() {
                 </tbody>
               </table>
             ) : (
-              <Empty>No citations recorded yet.</Empty>
+              <Empty>No sources recorded yet.</Empty>
             )
           }
         </Load>
       </Card>
       <Answers />
-      <Card title="Benchmark questions" note="Every AI model gets these same questions in every run. None names a brand.">
+      <Card title="Benchmark questions" note="The same questions in every run, and none names a brand. The web search model gets only the first few, because its free allowance is small.">
         <Load state={state}>
           {({ benchmark }) => (
             <details className="text-sm">

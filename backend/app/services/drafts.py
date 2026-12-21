@@ -20,6 +20,11 @@ Rules:
 - Cosmetic language only: "helps reduce the look of", "supports a healthy scalp". Never say a product cures,
   treats, regrows, stops or prevents anything, and do not quote such phrases.
 - Do not invent statistics, studies, prices, product names, reviews or links. If something is unknown, say so.
+- Say plainly where evidence is weak or a common belief is a myth. Do not overstate what any ingredient can do.
+- Do not state growth rates, measurements, percentages or doses. No sales talk.
+- Write about hair on the head, not body hair. Leave out general skin care.
+- Give a few practical steps for home, only where they relate to the question.
+- Answer the related questions in the posts too, each in a sentence or two, except any about medicines or surgery. Do not mention "posts", "threads" or this brief.
 - Advise seeing a dermatologist for sudden or heavy shedding.
 - For a comparison, compare ingredient or product types fairly, not named brands.
 
@@ -40,18 +45,29 @@ def has_medical_claim(markdown: str) -> bool:
     return bool(MEDICAL_CLAIM.search(markdown))
 
 
+def write_checked(write, prompt: str) -> str:
+    """Asks once more if the first text contains wording that sounds like a medical claim."""
+    body = write(prompt).strip()
+    if has_medical_claim(body):
+        phrases = "; ".join(sorted({m[0] for m in MEDICAL_CLAIM.finditer(body)}))
+        body = write(f"{prompt}\n\nA first version was rejected for these phrases: {phrases}\n"
+                     "Write it again without them or anything similar, even in a sentence that denies the claim.").strip()
+    return body
+
+
 def default_writer(settings: Settings):
     if settings.groq_api_key.get_secret_value():
         return lambda prompt: ask_groq(settings, prompt).text
     if settings.gemini_api_key.get_secret_value():
-        return lambda prompt: ask_gemini(settings, prompt, search=False).text
+        return lambda prompt: ask_gemini(settings, prompt).text
     return None
 
 
 def create(db: Database, run_id, write, deadline: float, limit: int = 3):
-    """Yields each saved draft's title. Only groups without a draft are written about."""
-    groups = db.query("""SELECT group_id, canonical_question FROM question_group_stats g WHERE rank <= 10 AND mentions >= 2
-                         AND NOT EXISTS (SELECT 1 FROM content_drafts d WHERE d.question_group_id = g.group_id)
+    """Yields each saved draft's title. A group is written about once, or again if its drafts all need changes."""
+    groups = db.query("""SELECT group_id, canonical_question FROM question_group_stats g WHERE content_recommended
+                         AND NOT EXISTS (SELECT 1 FROM content_drafts d WHERE d.question_group_id = g.group_id
+                                         AND d.review_status <> 'needs_changes')
                          ORDER BY rank LIMIT %s""", (limit,))
     for group in groups:
         if time.monotonic() >= deadline:
@@ -61,7 +77,7 @@ def create(db: Database, run_id, write, deadline: float, limit: int = 3):
         question, urls = group["canonical_question"], [s["canonical_url"] for s in signals]
         kind = choose_format(question)
         posts = "\n".join("- " + s["normalized_text"].replace("<", " ") for s in signals)
-        body = write(PROMPT.format(format=kind.replace("_", " "), question=question, posts=posts)).strip()
+        body = write_checked(write, PROMPT.format(format=kind.replace("_", " "), question=question, posts=posts))
         heading = re.search(r"^#\s+(.+)$", body, re.M)
         title = heading[1].strip() if heading else question
         # Sources are added by code, so a model can never invent one.

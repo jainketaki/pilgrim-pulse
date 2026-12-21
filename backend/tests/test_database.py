@@ -7,7 +7,7 @@ import pytest
 
 from app import pipeline
 from app.database.migrate import available, migrate
-from app.providers.ai import Answer
+from app.providers.ai import Answer, Model
 from app.providers.base import RawSignal
 from app.providers.http import ExternalError
 from app.services import runs, signals
@@ -114,7 +114,8 @@ def test_visibility_excludes_failed_answers(db, settings, client):
     def ask(question):
         if "shampoo" in question:
             raise ExternalError("X: HTTP 429")
-        return Answer("Pilgrim is a good choice.", [{"url": "https://r.test/1", "title": "example.test"}])
+        return Answer("Pilgrim is a good choice.", [{"url": "https://r.test/1", "title": "A page"},
+                                                   {"url": "https://vertexaisearch.cloud.google.com/x", "title": "Shop.test"}])
 
     assert run(db, settings, models={"m": ask})["status"] == "partial"
     body = client.get("/api/visibility").json()
@@ -123,7 +124,7 @@ def test_visibility_excludes_failed_answers(db, settings, client):
     assert len(rows) == 6 and len(body["benchmark"]) == 20 and pilgrim["failed_questions"] > 0
     assert pilgrim["answers_mentioning"] == pilgrim["answers_recommending"] == pilgrim["total_questions"]
     assert pilgrim["total_questions"] == 20 - pilgrim["failed_questions"] and plum["answers_mentioning"] == 0
-    assert body["cited_sources"] == [{"source": "example.test", "answers_citing": pilgrim["total_questions"]}]
+    assert body["cited_sources"] == [{"source": s, "answers_citing": pilgrim["total_questions"]} for s in ("r.test", "shop.test")]
     named = client.get("/api/visibility/answers?brand=Pilgrim").json()
     assert named["total"] == pilgrim["total_questions"] and len(named["items"][0]["brand_mentions"]) == 6
     assert client.get("/api/visibility/answers?brand=Plum").json()["total"] == 0
@@ -160,6 +161,27 @@ def test_drafts_cite_stored_posts_and_flagged_ones_are_not_exported(db, settings
     assert [f.name for f in (tmp_path / "content").iterdir()] == ["draft-1-onion-juice.md"] or \
            [f.name for f in (tmp_path / "content").iterdir()] == ["draft-2-onion-juice.md"]
     assert (tmp_path / "questions.csv").read_text().startswith("group_id,question,mentions,latest_date,example_urls\n")
+
+
+def test_content_is_not_recommended_for_medical_topics(db, settings, client):
+    run(db, settings, FIRST + [signal(11, "Does Finasteride reduce hair loss?"), signal(12, "Does finasteride stop hair loss?")])
+    items = {q["canonical_question"]: q["content_recommended"] for q in client.get("/api/questions").json()["items"]}
+    assert len(items) == 2 and [v for k, v in items.items() if "inasteride" in k] == [False] and True in items.values()
+
+
+def test_a_model_can_have_its_own_question_limit(db, settings):
+    result = run(db, settings, models={"m": Model(lambda q: Answer("x"), pause=0, max_questions=3)})
+    assert result["counters"]["ai_answers"]["m"] == {"ok": 3, "failed": 0, "skipped": 0} and result["status"] == "succeeded"
+
+
+def test_only_drafts_that_need_changes_are_written_again(db, settings, client):
+    def drafts_after(status):
+        with db.transaction() as conn:
+            conn.execute("UPDATE content_drafts SET review_status = %s", (status,))
+        run(db, settings, writer=lambda p: "# Onion juice\n\nEvidence is limited.")
+        return client.get("/api/content").json()["total"]
+
+    assert [drafts_after(s) for s in ("pending_review", "pending_review", "rejected", "needs_changes")] == [1, 1, 1, 2]
 
 
 # Run limits
@@ -239,5 +261,5 @@ def test_cors_allows_only_listed_addresses(client):
 
 def test_newer_posts_score_higher_but_old_ones_never_reach_zero(db, settings, client):
     run(db, settings, [signal(1, "Does castor oil help hair growth?", age=0), signal(2, "Why does stress cause hair loss?", age=180),
-                       signal(3, "Which comb is best for hair fall?", age=6000)])
+                       signal(3, "Which comb suits thinning hair?", age=6000)])
     assert [round(q["score"], 1) for q in client.get("/api/questions").json()["items"]] == [1.0, 0.6, 0.2]

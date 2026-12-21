@@ -15,7 +15,7 @@ SECRET = "test-secret-0123456789"
 
 
 def make_settings(**values) -> Settings:
-    defaults = dict(database_url="postgresql://unused", admin_token=SECRET, gemini_api_key="", groq_api_key="",
+    defaults = dict(database_url="postgresql://unused", pipeline_secret=SECRET, gemini_api_key="", groq_api_key="",
                     youtube_api_key="", ai_seconds_between_calls=0)
     return Settings(_env_file=None, **{**defaults, **values})
 

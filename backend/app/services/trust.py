@@ -14,14 +14,15 @@ class Concern:
 
 CONCERNS = {
     "ingredient transparency": Concern(
-        r"\b(?:ingredients?|sulphate|sulfate|paraben|silicone|chemicals?|side effects?|toxic)\b", "medium",
+        r"\b(?:(?:what|which|list of|hidden|full) ingredients?|sul(?:ph|f)ates?|parabens?|silicones?|chemicals?|side effects?|toxic|safe to use)\b", "medium",
         "Publish a plain-language ingredient list with the purpose of each active."),
     "brand-origin confusion": Concern(
         r"\b(?:indian brand|made in|which country|korean brand|french brand|owned by)\b", "low",
         "State clearly where the brand is based and where products are made."),
     "advertising credibility": Concern(
-        r"\b(?:scam|fake|paid (?:review|promotion)|sponsored|misleading|false claim|really works?|actually works?)\b", "high",
-        "Label paid promotion and show what results are realistic."),
+        r"\b(?:scam|fake|paid (?:review|promotion)|sponsored|misleading|false claims?|supposed to|claim(?:s|ed|ing)? (?:to|that)|advert\w*|"
+        r"(?:really|actually) (?:works?|worked|help\w*|needed|effective))\b", "high",
+        "Say what evidence exists for each claim, show realistic results and label paid promotion."),
     "affordability": Concern(
         r"\b(?:price|expensive|cheap|afford\w*|budget|cost|worth (?:it|the money))\b", "medium",
         "Explain cost per use and offer smaller packs."),

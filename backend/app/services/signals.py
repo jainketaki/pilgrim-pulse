@@ -23,7 +23,8 @@ def store(db: Database, signals: list[RawSignal]) -> int:
                                         published_at, provenance, content_hash)
                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
                    ON CONFLICT (source, external_id) DO UPDATE SET question_text = excluded.question_text,
-                     normalized_text = excluded.normalized_text, content_hash = excluded.content_hash, refreshed_at = now()
+                     normalized_text = excluded.normalized_text, content_hash = excluded.content_hash,
+                     provenance = excluded.provenance, refreshed_at = now()
                    RETURNING (xmax = 0) AS is_new""",
                 (s.source, s.external_id, s.url, s.question, s.text, s.published_at, Jsonb(s.provenance),
                  content_hash(s.text))).fetchone()

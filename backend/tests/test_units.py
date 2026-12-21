@@ -1,6 +1,7 @@
 """Fast tests that need no database."""
 import json
 import logging
+import re
 
 import httpx
 import pytest
@@ -13,8 +14,11 @@ from app.logs import JsonFormatter
 from app.providers import stackexchange, youtube
 from app.providers.http import ExternalError, request_json
 from app.services.brands import BRANDS, analyse
-from app.services.drafts import has_medical_claim
+from app.pipeline import collectors
+from app.providers.ai import searched_pages
+from app.services.drafts import has_medical_claim, write_checked
 from app.services.grouping import detect_intent, group_questions, is_near_duplicate
+from app.services.trust import CONCERNS
 from app.services.text import extract_question, is_relevant
 from conftest import make_settings
 
@@ -140,7 +144,7 @@ def test_http_retries_are_bounded_and_hide_the_url(status, calls_expected):
     assert len(calls) == calls_expected and "SECRET" not in str(error.value)
 
 
-@pytest.mark.parametrize("bad", [{"database_url": "mysql://u:hunter2@h/db"}, {"admin_token": "hunter2"},
+@pytest.mark.parametrize("bad", [{"database_url": "mysql://u:hunter2@h/db"}, {"pipeline_secret": "hunter2"},
                                  {"cors_origins": "*"}, {"run_time_limit_minutes": 0}])
 def test_bad_settings_are_rejected_without_leaking_values(bad):
     with pytest.raises(ValidationError) as error:
@@ -176,3 +180,35 @@ def test_a_dead_database_gives_503_and_never_sample_data():
                 assert reply.status_code == 503 and reply.json()["error"]["code"] == "unavailable"
     finally:
         dead.close()
+
+
+def test_youtube_and_reddit_stay_off_until_allowed():
+    found = collectors(make_settings(youtube_api_key="a-key"))
+    assert (found["youtube"], found["reddit"]) == ("disabled", "disabled")
+    assert callable(collectors(make_settings(youtube_api_key="a-key", youtube_enabled=True))["youtube"])
+
+
+def test_searched_pages_are_unique_web_addresses():
+    page = {"url": "https://a.test/1", "title": "A", "content": ""}
+    message = {"executed_tools": [{"search_results": {"results": [page, page, {"url": "javascript:x"}]}}, {"search_results": None}]}
+    assert searched_pages(message) == [{"url": "https://a.test/1", "title": "A"}] and searched_pages({}) == []
+
+
+def test_a_draft_with_a_claim_is_rewritten_once():
+    prompts, replies = [], ["This cures hair fall.", "This supports a healthy scalp."]
+    assert write_checked(lambda p: prompts.append(p) or replies[len(prompts) - 1], "Q") == replies[1]
+    assert len(prompts) == 2 and "cures hair" in prompts[1]
+
+
+def test_different_words_for_one_idea_are_grouped():
+    groups = group_questions(["Is vitamin deficiency associated with hair loss?", "Do biotin supplements increase hair growth?",
+                              "Do hats induce baldness?", "Does wearing a helmet cause hair loss?", "Onion juice and hair regrowth"])
+    assert sorted(sorted(g.members) for g in groups) == [[0, 1], [2, 3], [4]]
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Can I add other ingredients like honey?", []), ("Are there chemicals in it?", ["ingredient transparency"]),
+    ("Shampoos that are supposed to help hair grow", ["advertising credibility"]), ("Is biotin really needed?", ["advertising credibility"]),
+])
+def test_trust_concerns(text, expected):
+    assert [name for name, c in CONCERNS.items() if re.search(c.pattern, text, re.I)] == expected

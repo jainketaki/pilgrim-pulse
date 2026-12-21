@@ -9,7 +9,8 @@ HAIR_TOPIC = re.compile(
     r"|\b(?:bald(?:ness|ing)?|alopecia|minoxidil|redensyl|receding hairline|hairline)\b", re.I)
 OFF_TOPIC = re.compile(
     r"\b(?:pubic|beards?|facial hair|body hair|armpits?|legs?|chest hair|cochlear|hair[- ]cells?|"
-    r"nose hair|ear hair|dogs?|cats?|animals?|reindeer|tarantulas?|horses?|mammals?|fur|grass|chemotherapy|radiation|submarine)\b", re.I)
+    r"nose hair|ear hair|dogs?|cats?|animals?|reindeer|tarantulas?|horses?|mammals?|fur|grass|chemo\s?therapy|chemo|radiation|submarine|"
+    r"eagles?|evolution\w*|eyebrows?|eyelash\w*|facial|face|mole|death|gr[ae]y|shiny|passport|in this style|grow long|the length|constant length|continuously|strange|masturbat\w*)\b", re.I)
 QUESTION = re.compile(
     r"\?|^\s*(?:how|what|why|which|when|where|who|is|are|does|do|did|can|could|should|will|would|has|have)\b", re.I)
 

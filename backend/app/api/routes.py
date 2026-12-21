@@ -63,7 +63,7 @@ def overview(db: Db):
     return {**counts, "latest_run": latest[0] if latest else None, "pilgrim_visibility": list(newest.values())}
 
 
-QUESTION = """SELECT q.*, (q.rank <= 10 AND q.mentions >= 2) AS content_recommended,
+QUESTION = """SELECT q.*,
   ARRAY(SELECT s.canonical_url FROM signals s JOIN group_signals gs ON gs.signal_id = s.id
         WHERE gs.group_id = q.group_id ORDER BY s.published_at DESC LIMIT 5) AS example_urls
   FROM question_group_stats q"""
@@ -141,7 +141,7 @@ def export_share_of_voice(db: Db):
 
 
 def require_secret(settings: Config, authorization: Annotated[str, Header()] = "") -> None:
-    token = settings.admin_token.get_secret_value()
+    token = settings.pipeline_secret.get_secret_value()
     if not token:
         raise HTTPException(503, "Manual runs are not configured")
     if not secrets.compare_digest(authorization.encode(), f"Bearer {token}".encode()):

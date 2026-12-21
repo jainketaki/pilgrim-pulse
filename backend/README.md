@@ -34,10 +34,10 @@ uvicorn app.main:app --port 8000              # API; open http://localhost:8000/
 curl http://localhost:8000/api/health
 ```
 
-To start a run through the API, set `ADMIN_TOKEN` (16 characters or more) in `../.env`:
+To start a run through the API, set `PIPELINE_SECRET` (16 characters or more) in `../.env`:
 
 ```sh
-curl -X POST http://localhost:8000/api/pipeline/run -H "Authorization: Bearer YOUR_ADMIN_TOKEN"
+curl -X POST http://localhost:8000/api/pipeline/run -H "Authorization: Bearer YOUR_PIPELINE_SECRET"
 ```
 
 ## 4. Test

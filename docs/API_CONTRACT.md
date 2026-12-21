@@ -22,7 +22,7 @@ version is at `/openapi.json` (browsable at `/docs`), generated from `backend/ap
 | GET | `/api/exports/share-of-voice` | | `share_of_voice.csv` |
 | POST | `/api/pipeline/run` | | 202 `Run` |
 
-`POST /api/pipeline/run` is the only route that changes data. It needs `Authorization: Bearer <ADMIN_TOKEN>`.
+`POST /api/pipeline/run` is the only route that changes data. It needs `Authorization: Bearer <PIPELINE_SECRET>`.
 It returns 401 for a wrong secret, 409 while another run is active, 429 with `Retry-After` during the cooldown
 between manual runs, and 503 if no secret is configured. Never put this secret in frontend code.
 
@@ -68,8 +68,15 @@ type RunCounters = {  // empty while running; a crashed run may have only some k
 
 - **mentions**: distinct posts in a group. **score**: each post counts 1 when new; 80% of that halves every 180
   days and 20% never fades. Both, and **rank**, are defined only in the `question_group_stats` database view.
-- **content_recommended**: rank 10 or better, with at least 2 posts.
-- **total_questions**: benchmark questions with a valid answer in that run. Failed calls are counted separately
+- **rank**: score to two decimals, then mentions, then total public views of the posts.
+- **content_recommended**: rank 15 or better, at least 2 posts, and not about a prescription drug, surgery or a
+  medical condition. Defined in the same view.
+- **citations**: pages the provider reports for an answer. For the Groq web search model these are the pages its
+  search returned, which is not proof that each page shaped the answer. Models without web search have none.
+- **cited_sources**: the 20 websites that appear in the most answers, by domain.
+- **model**: the provider's model name, with ` + web search` when it searches the web.
+- **total_questions**: benchmark questions with a valid answer in that run. The web search model is asked only the
+  first 8 of the 20, so compare its share with its own earlier runs, not with other models. Failed calls are counted separately
   and never as "not mentioned". Share of voice is `answers_mentioning / total_questions`.
 - **recommended**: a keyword rule. A sentence naming the brand has praise and no criticism.
 - **severity**: our editorial judgement of a concern, not a measurement. **confidence**: `low` under 3 matching

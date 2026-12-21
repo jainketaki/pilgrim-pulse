@@ -14,15 +14,28 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from ..database import Database
 
-DISTANCE_THRESHOLD = 0.72
+DISTANCE_THRESHOLD = 0.8
+# Different words for one idea are replaced by one word, in this order.
 SYNONYMS = (
+    (r"\b(?:male[\s-]*pattern|androgen\w*|hereditary|inherit\w*|genetic\w*)\b", " inherited "),
     (r"\bhair[\s-]*(?:fall(?:ing)?(?: out)?|shedding|loss)\b|\b(?:los\w+|shedding)\s+(?:my\s+|your\s+)?hair\b|\bbald(?:ness|ing)?\b|\balopecia\b", " hairloss "),
+    (r"\b(?:grow(?:ing)?|come|coming)\s+back\b|\b(?:how long to|restart)\s+(?:re)?grow(?:ing)?\b", " growback "),
     (r"\b(?:re)?grow(?:th|ing|s)?\b", " growth "),
     (r"\bthin(?:ning|ner)?\b", " thinning "),
+    (r"\b(?:shav\w+|shave|trim\w*|cut(?:ting)?|wax\w*)\b", " haircut "),
+    (r"\b(?:vitamins?|vitmain|biotin|b-complex|zinc|supplements?|protein|deficien\w+|diet\w*|foods?|yeast|silicea|methylsulfonylmethane)\b", " nutrition "),
+    (r"\b(?:shampoos?|soap|wash\w*)\b", " washing "),
+    (r"\btransplant\w*(?: an effective solution)?\b", " transplant "),
+    (r"\b(?:hats?|helmets?|ponytails?)\b", " headwear "),
+    (r"\b(?:men|male|women|female)\b", " gender "),
+    (r"\b(?:infants?|bab(?:y|ies)|months old)\b", " infant "),
+    (r"\b(?:solutions?|ways? (?:to|of)|treatments?)\b", " remedy "),
 )
 # Words that appear in most posts and say nothing about what makes a question different.
 FILLER = re.compile(r"\b(?:hairs?|improv\w*|increas\w*|help\w*|reduc\w*|stop\w*|prevent\w*|promot\w*|caus\w*|"
-                    r"us(?:e|es|ed|ing)|does|good|really|actually)\b")
+                    r"us(?:e|es|ed|ing)|does|good|really|actually|faster|stronger|thicker|relat\w+|associat\w+|link\w*|"
+                    r"ways?|natural\w*|treat|effective\w*|stud(?:y|ies)|prove\w*|people|make|"
+                    r"delay\w*|revers\w*|best|works?|worked|needed|taking|tak(?:e|es)|human|eating|greater|chance|common|comparison|suffering|onset)\b")
 # First match wins, so the most specific intents come first.
 INTENTS = (
     ("safety", r"\b(?:safe|side effects?|harm\w*|damag\w*|toxic|risk\w*|pregnan\w+)\b"),

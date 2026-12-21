@@ -55,8 +55,11 @@ def measure(db: Database, run_id, models: dict, pause: float, deadline: float) -
     if not models:
         return {}
     with ThreadPoolExecutor(len(models)) as pool:
-        jobs = {name: pool.submit(_measure_model, db, run_id, name, ask, questions, pause, deadline)
-                for name, ask in models.items()}
+        jobs = {}
+        for name, ask in models.items():
+            own_pause, limit = getattr(ask, "pause", None), getattr(ask, "max_questions", None)
+            jobs[name] = pool.submit(_measure_model, db, run_id, name, ask, questions[:limit],
+                                     pause if own_pause is None else own_pause, deadline)
         return {name: job.result() for name, job in jobs.items()}
 
 
@@ -83,7 +86,8 @@ def share_of_voice(db: Database, model: str | None = None, version: int | None =
 
 
 def cited_sources(db: Database) -> list[dict]:
-    """Most cited websites. The title is used because Google returns redirect links as addresses."""
+    """Websites used most. Google returns redirect links, so for those the title, which is the domain, is used."""
     return db.query(
-        """SELECT lower(coalesce(nullif(c->>'title', ''), c->>'url')) AS source, count(DISTINCT answer_id)::int AS answers_citing
+        r"""SELECT CASE WHEN c->>'url' LIKE 'https://vertexaisearch.cloud.google.com/%%' AND c->>'title' <> '' THEN lower(c->>'title')
+                  ELSE regexp_replace(lower(c->>'url'), '^https?://(www\.)?([^/]+).*$', '\2') END AS source, count(DISTINCT answer_id)::int AS answers_citing
            FROM ai_answers, jsonb_array_elements(citations) AS c GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 20""")

@@ -14,16 +14,26 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr = SecretStr("")
     youtube_api_key: SecretStr = SecretStr("")
     stackexchange_key: SecretStr = SecretStr("")
-    admin_token: SecretStr = SecretStr("")
+    pipeline_secret: SecretStr = SecretStr("")
 
-    gemini_model: str = "gemini-2.5-flash-lite"
+    gemini_model: str = "gemini-3.5-flash-lite"
     groq_model: str = "openai/gpt-oss-120b"
+    # Google search inside Gemini. The free plan answers 429 for it, so it is off until billing exists.
+    gemini_search: bool = False
+    # Answers with live web search and real sources. Each question uses about 10,000 tokens of a small free
+    # daily allowance, so only the first few benchmark questions are asked. An empty model turns it off.
+    groq_search_model: str = "openai/gpt-oss-20b"
+    groq_search_questions: int = Field(8, ge=1, le=20)
+    groq_search_seconds_between_calls: float = Field(75, ge=0, le=300)
+    # Off: YouTube's developer policies forbid counting or ranking comments across channels (see BUILD_LOG.md).
+    youtube_enabled: bool = False
     reddit_enabled: bool = False
     cors_origins: str = "http://localhost:5173"
     log_level: str = Field("INFO", pattern="^(DEBUG|INFO|WARNING|ERROR)$")
 
-    # Paced for a limit of about 10 requests a minute.
+    # Gemini is paced for about 10 requests a minute, Groq for its 8,000 tokens a minute.
     ai_seconds_between_calls: float = Field(7, ge=0, le=120)
+    groq_seconds_between_calls: float = Field(20, ge=0, le=120)
     run_time_limit_minutes: int = Field(20, ge=1, le=60)
     manual_run_cooldown_minutes: int = Field(30, ge=0, le=1440)
 
@@ -34,11 +44,11 @@ class Settings(BaseSettings):
             raise ValueError("DATABASE_URL must be a postgresql:// address")
         return value
 
-    @field_validator("admin_token")
+    @field_validator("pipeline_secret")
     @classmethod
     def _strong_token(cls, value: SecretStr) -> SecretStr:
         if 0 < len(value.get_secret_value()) < 16:
-            raise ValueError("ADMIN_TOKEN must have at least 16 characters")
+            raise ValueError("PIPELINE_SECRET must have at least 16 characters")
         return value
 
     @field_validator("cors_origins")
