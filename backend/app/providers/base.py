@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 
@@ -9,5 +9,6 @@ class RawSignal:
     external_id: str
     url: str
     question: str
-    excerpt: str
-    posted_at: datetime
+    text: str
+    published_at: datetime
+    provenance: dict = field(default_factory=dict)  # how and where we got it

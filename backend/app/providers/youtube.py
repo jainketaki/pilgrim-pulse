@@ -6,8 +6,8 @@ older comments and reports the ones that no longer exist.
 """
 from datetime import datetime
 
-from ..http import ExternalError, request_json
-from ..text import clean, extract_question, is_relevant
+from .http import ExternalError, request_json
+from ..services.text import clean, extract_question, is_relevant
 from .base import RawSignal
 
 API = "https://www.googleapis.com/youtube/v3"
@@ -31,8 +31,9 @@ def parse(video_id: str, video_title: str, threads: list[dict]) -> list[RawSigna
             found.append(RawSignal(
                 source="youtube", external_id=comment["id"],
                 url=f"https://www.youtube.com/watch?v={video_id}&lc={comment['id']}",
-                question=question, excerpt=text[:500],
-                posted_at=datetime.fromisoformat(comment["snippet"]["publishedAt"].replace("Z", "+00:00"))))
+                question=question, text=text[:500],
+                published_at=datetime.fromisoformat(comment["snippet"]["publishedAt"].replace("Z", "+00:00")),
+                provenance={"provider": "YouTube Data API v3", "video_id": video_id, "video_title": video_title}))
     return found
 
 

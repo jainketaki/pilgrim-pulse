@@ -1,55 +1,86 @@
-# API contract v1
+# API contract v2
 
-Base path `/api/v1`. JSON, snake_case, UTC ISO-8601 timestamps, UUID ids.
-Lists return `{"items": [...], "total": n}` and accept `limit` (1-100, default 30) and `offset`.
-Errors return `{"error": {"code": "not_found", "message": "..."}}` with 401, 404, 409, 422 or 503.
-Unknown values are `null`; the API never substitutes placeholder data.
+Base path `/api`. JSON, snake_case, UTC timestamps ending in `Z`, UUID IDs. The full machine-readable
+version is at `/openapi.json` (browsable at `/docs`), generated from `backend/app/schemas.py`.
 
-| Method | Path | Returns |
-|---|---|---|
-| GET | `/health` | `{status, database, last_successful_run_at}` |
-| GET | `/overview` | latest run, signal and group counts, Pilgrim share, source statuses |
-| GET | `/question-groups?theme=&source=&sort=score\|mentions\|latest` | `QuestionGroup` list |
-| GET | `/question-groups/{id}` | `QuestionGroup` plus `signals: Signal[]` |
-| GET | `/share-of-voice?model=&benchmark_version=` | `ShareOfVoiceRow` list |
-| GET | `/benchmark/questions` | current version and its fixed questions |
-| GET | `/ai-answers?run_id=&model=&brand=` | `AiAnswer` list |
-| GET | `/citations?run_id=&model=` | `{domain, answers_citing, is_brand_site}` list |
-| GET | `/content-drafts` | `ContentDraft` list |
-| GET | `/trust-insights` | `TrustInsight` list |
-| GET | `/runs` | `Run` list |
-| POST | `/runs` | 202 `Run`; needs `Authorization: Bearer <ADMIN_TOKEN>`; 409 if one is active |
-| GET | `/exports/questions.csv`, `/exports/share_of_voice.csv` | CSV |
+- Lists return `{"items": [...], "total": n}` and accept `limit` (1-100, default 30) and `offset`.
+- Errors return `{"error": {"code": "not_found", "message": "..."}}`.
+- Missing data is an empty list or `null`. If the database is down, routes return 503 and never sample data.
+
+| Method | Path | Query options | Returns |
+|---|---|---|---|
+| GET | `/api/health` | | `Health`; 503 if the database is unreachable or not migrated |
+| GET | `/api/overview` | | `Overview` |
+| GET | `/api/questions` | `category`, `intent`, `source`, `sort=rank\|mentions\|latest` | list of `Question` |
+| GET | `/api/questions/{group_id}` | | `Question` plus `signals: Signal[]` |
+| GET | `/api/visibility` | `model`, `benchmark_version` (filter `share_of_voice` only) | `Visibility` |
+| GET | `/api/visibility/answers` | `run_id`, `model`, `brand` (answers naming it) | list of `AiAnswer` |
+| GET | `/api/trust-insights` | | `{items: TrustInsight[], total, no_evidence: string[]}` |
+| GET | `/api/content` | | list of `ContentDraft` |
+| GET | `/api/runs` | | list of `Run` |
+| GET | `/api/exports/questions` | | `questions.csv` |
+| GET | `/api/exports/share-of-voice` | | `share_of_voice.csv` |
+| POST | `/api/pipeline/run` | | 202 `Run` |
+
+`POST /api/pipeline/run` is the only route that changes data. It needs `Authorization: Bearer <ADMIN_TOKEN>`.
+It returns 401 for a wrong secret, 409 while another run is active, 429 with `Retry-After` during the cooldown
+between manual runs, and 503 if no secret is configured. Never put this secret in frontend code.
 
 ## Types
+
 ```ts
 type Source = "stackexchange" | "youtube" | "reddit";
-type SourceStatus = { source: Source; status: "ok" | "failed" | "disabled" | "not_configured";
-  fetched: number; inserted: number; duplicates: number; error: string | null };
-type Run = { id: string; trigger: "schedule" | "manual"; status: "running" | "succeeded" | "partial" | "failed";
-  started_at: string; finished_at: string | null; sources: SourceStatus[]; error: string | null };
-type Signal = { id: string; source: Source; url: string; excerpt: string; posted_at: string; collected_at: string };
-type QuestionGroup = { id: string; question: string; theme: string | null; mentions: number;
-  latest_date: string; score: number; example_urls: string[]; content_recommended: boolean; recommendation_reason: string | null };
-type ShareOfVoiceRow = { run_id: string; run_date: string; model: string; benchmark_version: string; brand: string;
-  answers_mentioning: number; total_questions: number; failed_questions: number };
-type AiAnswer = { id: string; run_id: string; model: string; question: string; answer: string | null;
-  brands_mentioned: string[]; cited_urls: string[]; status: "ok" | "failed"; asked_at: string };
-type ContentDraft = { id: string; group_id: string; format: "faq" | "blog_section" | "comparison"; title: string;
-  markdown: string; source_urls: string[]; claims_check: "passed" | "needs_review"; created_at: string };
-type TrustInsight = { theme: string; signal_count: number; evidence_status: "none" | "weak" | "supported";
-  recommendation: string | null; signals: Signal[] };
+type Level = "low" | "medium" | "high";
+type Health = { status: "ok" | "unavailable"; database: "ok" | "unreachable" | "not_migrated"; checked_at: string };
+type Overview = { signal_count: number; question_group_count: number; content_draft_count: number;
+  latest_run: Run | null; pilgrim_visibility: ShareOfVoice[] };  // newest measurement per model
+type Question = { group_id: string; canonical_question: string;
+  intent: "product_choice" | "effectiveness" | "cause" | "how_to" | "safety" | "other";
+  category: "hair_fall" | "hair_growth"; created_at: string; mentions: number; latest_at: string;
+  score: number; rank: number; content_recommended: boolean; example_urls: string[] };
+type Signal = { id: string; source: Source; canonical_url: string; question_text: string; normalized_text: string;
+  published_at: string; collected_at: string; provenance: Record<string, unknown> };
+type Visibility = { share_of_voice: ShareOfVoice[]; cited_sources: { source: string; answers_citing: number }[];
+  benchmark: { question_id: string; question_text: string; version: number }[] };
+type ShareOfVoice = { run_id: string; run_at: string; model: string; benchmark_version: number; brand: string;
+  answers_mentioning: number; answers_recommending: number; total_questions: number; failed_questions: number };
+type AiAnswer = { answer_id: string; run_id: string; model: string; question_id: string; question_text: string;
+  raw_answer: string | null; status: "ok" | "failed"; error: string | null; latency_ms: number;
+  citations: { url: string; title: string | null }[];
+  brand_mentions: { brand: string; mentioned: boolean; recommended: boolean; context: string | null }[];
+  asked_at: string };
+type TrustInsight = { insight_id: string; run_id: string; concern_category: string; supporting_group_ids: string[];
+  evidence_count: number; evidence: Signal[]; severity: Level; confidence: Level; suggested_action: string;
+  created_at: string };  // evidence holds at most the 5 newest posts
+type ContentDraft = { draft_id: string; question_group_id: string; run_id: string;
+  format: "faq" | "blog_section" | "comparison"; title: string; markdown: string; evidence_links: string[];
+  review_status: "pending_review" | "needs_changes" | "approved" | "rejected"; created_at: string };
+type Run = { run_id: string; trigger: "schedule" | "manual"; status: "running" | "succeeded" | "partial" | "failed";
+  started_at: string; finished_at: string | null; counters: RunCounters; errors: { step: string; message: string }[] };
+type RunCounters = {  // empty while running; a crashed run may have only some keys
+  sources?: { source: Source; status: "ok" | "failed" | "disabled" | "not_configured"; fetched: number;
+    inserted: number; duplicates: number; error: string | null }[];
+  question_groups?: number; trust_insights?: number; content_drafts?: number;
+  ai_answers?: Record<string, { ok: number; failed: number; skipped: number }> };  // key: model name
 ```
 
 ## Definitions
-- **mentions**: distinct source signals in a group.
-- **score**: mentions weighted by recency; the formula lives in one backend function.
-- **total_questions**: benchmark questions that got a valid answer in that run and model.
-- **share of voice**: `answers_mentioning / total_questions`. Brands can overlap, so shares need not sum to 100%.
-- **evidence_status**: `none` for 0 keyword matches, `weak` for 1-9, `supported` for 10 or more.
-- **deduplication**: unique `(source, external_id)`; RapidFuzz keeps near-identical
-  wording in one group. The same question from two people counts as two mentions.
+
+- **mentions**: distinct posts in a group. **score**: each post counts 1 when new; 80% of that halves every 180
+  days and 20% never fades. Both, and **rank**, are defined only in the `question_group_stats` database view.
+- **content_recommended**: rank 10 or better, with at least 2 posts.
+- **total_questions**: benchmark questions with a valid answer in that run. Failed calls are counted separately
+  and never as "not mentioned". Share of voice is `answers_mentioning / total_questions`.
+- **recommended**: a keyword rule. A sentence naming the brand has praise and no criticism.
+- **severity**: our editorial judgement of a concern, not a measurement. **confidence**: `low` under 3 matching
+  posts, `medium` 3-9, `high` 10 or more.
 
 ## CSV columns (fixed by the assignment)
+
 - `questions.csv`: `group_id,question,mentions,latest_date,example_urls`
 - `share_of_voice.csv`: `run_date,model,brand,answers_mentioning,total_questions`
+
+## Changes from v1
+
+All paths moved from `/api/v1` to `/api`, and most field names changed. The dashboard in `frontend/` still uses
+v1 and must be updated to these types. Only `/api/v1/health` remains, because `render.yaml` checks it.

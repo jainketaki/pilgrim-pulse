@@ -1,20 +1,24 @@
 # How each part works, in plain language
 
 **The flow:** collect posts → group similar questions → ask AI models fixed questions → count brand
-mentions → write drafts → export files. `pipeline.py` runs these steps in order every Monday.
+mentions → write drafts → export files. The pipeline runs these steps in order every Monday.
 
-| Module | What it does | Why it is built this way |
+| Module (in `backend/app/`) | What it does | Why it is built this way |
 |---|---|---|
-| `sources/` | Reads public posts from official APIs. | Each source is one small file. Author names are never collected. Reddit is off because we have no permission. |
-| `http.py` | Makes every outside request, with a time limit and up to 3 tries. | One careful implementation instead of many. Error messages leave out the URL because it may contain a key. |
-| `text.py` | Decides whether a post is about scalp hair, and picks out the question. | Rules are easy to read and test. They can miss unusual wording. |
-| `grouping.py` | Turns each question into weighted words (TF-IDF) and joins questions whose words are close. | The same input always gives the same groups, at no cost. It compares words, not meaning, so different wording for one idea can stay separate. |
-| `brands.py` | Finds the six brands in an answer. | "Plum" and "Pilgrim" are ordinary words, so each brand has explicit rules and tests. |
-| `visibility.py` | Asks each AI the same 20 questions and records full answers. | A fixed, versioned list makes weeks comparable. None of the questions names a brand, so they do not steer the answer. |
-| `drafts.py` | Asks an AI to write content for top questions. | Source links are added by code, so the AI cannot invent them. Risky medical wording is flagged and not exported. |
-| `pipeline.py` | Runs everything and records the result. | If one service fails, the rest continues and the run is marked "partial". |
-| `main.py` | Gives the dashboard its data (REST API). | Starting a run needs a secret token. |
-| `frontend/` | The dashboard. | Every view handles loading, errors and missing data. |
+| `providers/` | Talks to outside services: Stack Exchange, YouTube, Gemini, Groq. | Each service is one small file, so replacing one does not affect the rest. Reddit is off because we have no permission. |
+| `providers/http.py` | Makes every outside request, with a time limit and up to 3 tries. | One careful implementation instead of many. Error messages leave out the address because it may contain a key. |
+| `services/text.py` | Decides whether a post is about scalp hair, and picks out the question. | Rules are easy to read and test. They can miss unusual wording. |
+| `services/signals.py` | Saves posts, skips duplicates, deletes expired YouTube comments. | A whole batch is saved or none of it is. Author names are never collected. |
+| `services/grouping.py` | Turns each question into weighted words (TF-IDF) and joins questions whose words are close. | The same input always gives the same groups, at no cost. It compares words, not meaning, so different wording for one idea can stay separate. |
+| `services/brands.py` | Finds the six brands in an answer and whether each is recommended. | "Plum" and "Pilgrim" are ordinary words, so each brand has explicit rules and tests. "Recommended" is a simple keyword rule and can be wrong. |
+| `services/visibility.py` | Asks each AI the same 20 questions and records full answers. | A fixed, versioned list makes weeks comparable. No question names a brand, so they do not steer the answer. |
+| `services/trust.py` | Counts posts that match six possible trust concerns. | Concerns without evidence are reported as such. Severity is our judgement; confidence depends on the number of posts. |
+| `services/drafts.py` | Asks an AI to write content for top questions. | Source links are added by code, so the AI cannot invent them. Risky medical wording is flagged and not exported. |
+| `services/runs.py` | Allows one run at a time and limits manual runs. | The database enforces this, so it holds even if two servers start a run together. |
+| `pipeline/` | Runs the steps in order and records the result. | If one service fails, the rest continues and the run is marked "partial". A time limit stops long runs. |
+| `api/` | Gives the dashboard its data. | Everything is read-only except starting a run, which needs a secret. |
+| `database/`, `migrations/` | Connects to PostgreSQL and creates the tables from numbered SQL files. | Every database gets the same structure, and each file runs once. |
+| `frontend/` (project root) | The dashboard. | Every view handles loading, errors and missing data. |
 
 ## Likely interview questions
 
@@ -32,3 +36,8 @@ and web results still change, so small week-to-week moves should not be treated 
 
 **Why do groups keep the same ID?** Groups are rebuilt every run, and a new group takes the ID of the old
 group it shares the most posts with.
+
+**What happens if the database is down?** The API answers with error 503. It never shows sample data.
+
+**Could someone read the tables through Supabase directly?** Supabase offers a public web API for tables. Row
+level security is on with no access rules, so that API returns nothing. Only this backend can read them.

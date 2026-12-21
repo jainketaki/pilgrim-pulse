@@ -1,9 +1,10 @@
 """Writes content drafts for recommended question groups, using only stored evidence."""
 import re
+import time
 
-from .ai import ask_gemini, ask_groq
-from .config import Settings
-from .db import get_pool, query
+from ..config import Settings
+from ..database import Database
+from ..providers.ai import ask_gemini, ask_groq
 
 MEDICAL_CLAIM = re.compile(
     r"\b(?:cures?|cured|treats?|heals?|reverses?)\b[^.\n]{0,40}\b(?:hair|baldness|alopecia)\b"
@@ -40,30 +41,34 @@ def has_medical_claim(markdown: str) -> bool:
 
 
 def default_writer(settings: Settings):
-    if settings.groq_api_key:
+    if settings.groq_api_key.get_secret_value():
         return lambda prompt: ask_groq(settings, prompt).text
-    if settings.gemini_api_key:
+    if settings.gemini_api_key.get_secret_value():
         return lambda prompt: ask_gemini(settings, prompt, search=False).text
     return None
 
 
-def create_drafts(write, limit: int = 3) -> int:
-    groups = query("""SELECT id, question FROM question_groups g WHERE content_recommended
-                      AND NOT EXISTS (SELECT 1 FROM content_drafts d WHERE d.group_id = g.id)
-                      ORDER BY score DESC LIMIT %s""", (limit,))
+def create(db: Database, run_id, write, deadline: float, limit: int = 3):
+    """Yields each saved draft's title. Only groups without a draft are written about."""
+    groups = db.query("""SELECT group_id, canonical_question FROM question_group_stats g WHERE rank <= 10 AND mentions >= 2
+                         AND NOT EXISTS (SELECT 1 FROM content_drafts d WHERE d.question_group_id = g.group_id)
+                         ORDER BY rank LIMIT %s""", (limit,))
     for group in groups:
-        signals = query("SELECT url, excerpt FROM signals WHERE group_id=%s ORDER BY posted_at DESC LIMIT 8",
-                        (group["id"],))
-        kind = choose_format(group["question"])
-        posts = "\n".join("- " + s["excerpt"].replace("<", " ") for s in signals)
-        body = write(PROMPT.format(format=kind.replace("_", " "), question=group["question"], posts=posts)).strip()
-        title = re.search(r"^#\s+(.+)$", body, re.M)
+        if time.monotonic() >= deadline:
+            return
+        signals = db.query("""SELECT canonical_url, normalized_text FROM signals s JOIN group_signals gs ON gs.signal_id = s.id
+                              WHERE gs.group_id = %s ORDER BY published_at DESC LIMIT 8""", (group["group_id"],))
+        question, urls = group["canonical_question"], [s["canonical_url"] for s in signals]
+        kind = choose_format(question)
+        posts = "\n".join("- " + s["normalized_text"].replace("<", " ") for s in signals)
+        body = write(PROMPT.format(format=kind.replace("_", " "), question=question, posts=posts)).strip()
+        heading = re.search(r"^#\s+(.+)$", body, re.M)
+        title = heading[1].strip() if heading else question
         # Sources are added by code, so a model can never invent one.
-        urls = [s["url"] for s in signals]
         markdown = f"{body}\n\n## Source discussions\n\n" + "\n".join(f"- <{u}>" for u in urls) + "\n"
-        with get_pool().connection() as conn:
-            conn.execute("""INSERT INTO content_drafts (group_id, format, title, markdown, source_urls, claims_check)
-                            VALUES (%s,%s,%s,%s,%s,%s)""",
-                         (group["id"], kind, title[1].strip() if title else group["question"], markdown, urls,
-                          "needs_review" if has_medical_claim(body) else "passed"))
-    return len(groups)
+        with db.transaction() as conn:
+            conn.execute("""INSERT INTO content_drafts (question_group_id, run_id, format, title, markdown, evidence_links,
+                              review_status) VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+                         (group["group_id"], run_id, kind, title, markdown, urls,
+                          "needs_changes" if has_medical_claim(body) else "pending_review"))
+        yield title

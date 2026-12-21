@@ -35,3 +35,35 @@
 - YouTube data may be kept for 30 days only, so comments are re-checked and removed when gone.
 - Stack Exchange is global and often old, so it does not represent Indian shoppers by itself.
 - No API keys or hosted database are configured yet, so no AI visibility has been measured.
+
+## 2026-12-21: backend foundation (API v2)
+
+**Inspected again:** still no dataset in the ZIP or repository, so no `data/` folder was created.
+
+**Changed**
+- Split the backend into config, database, providers, services, pipeline and API packages.
+- Replaced the single schema file with numbered migrations covering the nine requested tables.
+- Moved routes from `/api/v1` to `/api` with new field names (see `docs/API_CONTRACT.md`).
+
+**Decisions**
+- `content_hash` is indexed but not unique: two people using the same words are two mentions. Duplicates are
+  blocked by unique `(source, external_id)` and `canonical_url`.
+- Mentions, score and rank live in one database view, so the API and CSV cannot disagree.
+- Insights store post IDs, not copied text, so deleted YouTube comments disappear from them too.
+- Row level security is on for every table with no policies. The backend uses a direct connection, so the
+  Supabase service-role key is not needed anywhere.
+- One active run is enforced by a unique index. Runs have a time limit, and manual runs have a cooldown.
+- The migrations use a new local database, `pilgrim_pulse`. The earlier local data was left untouched.
+
+**Bugs found and fixed**
+- Grouping would have crashed if every question contained only common words (found by review; now tested).
+- Timings showed 0 ms on Windows: switched to a finer clock.
+
+**Verified:** see the commit for this phase. 67 tests passed, 21 of them on real PostgreSQL 16. Run as separate
+processes: migrations, two live pipeline runs (76 new posts, then 0 new and 76 duplicates), all GET routes,
+401 and 429 on the trigger, and 503 followed by recovery when PostgreSQL was stopped and restarted.
+
+**Limitations**
+- Not yet tested on Supabase, because no `DATABASE_URL` has been supplied.
+- Gemini, Groq and YouTube have not been called for real, because no keys have been supplied.
+- The dashboard still calls `/api/v1` and will show errors until it is updated in the frontend phase.

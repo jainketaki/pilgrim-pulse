@@ -1,26 +1,68 @@
-"""Integration tests use a real, temporary PostgreSQL server."""
-import pytest
+"""Database tests use a real, temporary PostgreSQL server, never a mock."""
+import os
+from uuid import uuid4
 
-from app import config, db
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api import create_app
+from app.config import Settings
+from app.database import Database
+from app.database.migrate import migrate
+
+SECRET = "test-secret-0123456789"
+
+
+def make_settings(**values) -> Settings:
+    defaults = dict(database_url="postgresql://unused", admin_token=SECRET, gemini_api_key="", groq_api_key="",
+                    youtube_api_key="", ai_seconds_between_calls=0)
+    return Settings(_env_file=None, **{**defaults, **values})
 
 
 @pytest.fixture(scope="session")
-def postgres(tmp_path_factory):
+def server(tmp_path_factory):
+    """Uses TEST_SERVER_URL if given. Tests create and drop their own database and touch nothing else."""
+    if url := os.environ.get("TEST_SERVER_URL"):
+        yield url
+        return
     import pixeltable_pgserver
-    server = pixeltable_pgserver.get_server(tmp_path_factory.mktemp("pg"))
-    yield server.get_uri()
-    if db.get_pool.cache_info().currsize:
-        db.get_pool().close()
-    db.get_pool.cache_clear()
-    server.cleanup()
+    instance = pixeltable_pgserver.get_server(tmp_path_factory.mktemp("pg"))
+    yield instance.get_uri()
+    instance.cleanup()
+
+
+@pytest.fixture(scope="session")
+def database_url(server):
+    name = f"test_{uuid4().hex}"
+    with psycopg.connect(server, autocommit=True) as conn:
+        conn.execute(f"CREATE DATABASE {name}")
+    yield psycopg.conninfo.make_conninfo(server, dbname=name) if "://" not in server else server.rsplit("/", 1)[0] + "/" + name
+    with psycopg.connect(server, autocommit=True) as conn:
+        conn.execute(f"DROP DATABASE {name} WITH (FORCE)")
+
+
+@pytest.fixture(scope="session")
+def shared_db(database_url):
+    db = Database(database_url)
+    migrate(db)
+    yield db
+    db.close()
 
 
 @pytest.fixture
-def settings(postgres, monkeypatch):
-    test = config.Settings(_env_file=None, database_url=postgres, admin_token="test-token", gemini_api_key="",
-                           groq_api_key="", youtube_api_key="", ai_seconds_between_calls=0)
-    monkeypatch.setattr(db, "get_settings", lambda: test)
-    db.init_schema()
-    with db.get_pool().connection() as conn:
-        conn.execute("TRUNCATE runs, signals, question_groups, ai_answers, content_drafts CASCADE")
-    return test
+def db(shared_db):
+    with shared_db.transaction() as conn:
+        conn.execute("TRUNCATE signals, question_groups, pipeline_runs CASCADE")
+    return shared_db
+
+
+@pytest.fixture
+def settings(database_url):
+    return make_settings(database_url=database_url)
+
+
+@pytest.fixture
+def client(db, settings):
+    with TestClient(create_app(settings, db)) as client:
+        yield client

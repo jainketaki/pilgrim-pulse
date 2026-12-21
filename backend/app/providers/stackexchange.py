@@ -1,9 +1,10 @@
 """Stack Exchange: official, free API that works without a key."""
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from ..http import request_json
-from ..text import clean, is_relevant
+from .http import request_json
+from ..services.text import clean, is_relevant
 from .base import RawSignal
 
 URL = "https://api.stackexchange.com/2.3/search/advanced"
@@ -17,9 +18,10 @@ def parse(site: str, items: list[dict]) -> list[RawSignal]:
         # The title must be on topic: bodies often mention hair only in passing.
         if is_relevant(title):
             found.append(RawSignal(
-                source="stackexchange", external_id=f"{site}:{item['question_id']}", url=item["link"],
-                question=title[:300], excerpt=clean(item.get("body", ""))[:500] or title,
-                posted_at=datetime.fromtimestamp(item["creation_date"], timezone.utc)))
+                source="stackexchange", external_id=f"{site}:{item['question_id']}", url=re.sub(r"(/questions/\d+).*", r"\1", item["link"]),
+                question=title[:300], text=clean(item.get("body", ""))[:500] or title,
+                published_at=datetime.fromtimestamp(item["creation_date"], timezone.utc),
+                provenance={"provider": "Stack Exchange API 2.3", "site": site, "license": item.get("content_license")}))
     return found
 
 
