@@ -16,6 +16,7 @@ version is at `/openapi.json` (browsable at `/docs`), generated from `backend/ap
 | GET | `/api/visibility` | `model`, `benchmark_version` (filter `share_of_voice` only) | `Visibility` |
 | GET | `/api/visibility/answers` | `run_id`, `model`, `brand` (answers naming it) | list of `AiAnswer` |
 | GET | `/api/trust-insights` | | `{items: TrustInsight[], total, no_evidence: string[]}` |
+| GET | `/api/strategy` | | `Strategy` |
 | GET | `/api/content` | | list of `ContentDraft` |
 | GET | `/api/runs` | | list of `Run` |
 | GET | `/api/exports/questions` | | `questions.csv` |
@@ -54,7 +55,16 @@ type TrustInsight = { insight_id: string; run_id: string; concern_category: stri
   created_at: string };  // evidence holds at most the 5 newest posts
 type ContentDraft = { draft_id: string; question_group_id: string; run_id: string;
   format: "faq" | "blog_section" | "comparison"; title: string; markdown: string; evidence_links: string[];
+  origin: "ai" | "edited";  // edited drafts come first
   review_status: "pending_review" | "needs_changes" | "approved" | "rejected"; created_at: string };
+type QuestionVisibility = { question_id: string; question_text: string; answers: number; pilgrim_answers: number;
+  top_competitor: string | null; top_competitor_answers: number; related_posts: number;
+  content_priority: number };  // counts cover valid answers in the last window_days
+type Strategy = { reviewed_on: string; window_days: number; opportunities: QuestionVisibility[];  // highest content_priority first
+  items: { id: string; concern: string; basis: "observed" | "hypothesis"; confidence: Level; priority: Level; team: string;
+    consumer_posts: number | null;  // null when no consumer theme applies
+    evidence: { type: "consumer_post" | "brand_page" | "ai_answer"; text: string; url: string | null }[];
+    questions: QuestionVisibility[]; explanation: string; business_action: string; content_action: string; kpi: string }[] };
 type Run = { run_id: string; trigger: "schedule" | "manual"; status: "running" | "succeeded" | "partial" | "failed";
   started_at: string; finished_at: string | null; counters: RunCounters; errors: { step: string; message: string }[] };
 type RunCounters = {  // empty while running; a crashed run may have only some keys
@@ -74,6 +84,8 @@ type RunCounters = {  // empty while running; a crashed run may have only some k
 - **citations**: pages the provider reports for an answer. For the Groq web search model these are the pages its
   search returned, which is not proof that each page shaped the answer. Models without web search have none.
 - **cited_sources**: the 20 websites that appear in the most answers, by domain.
+- **content_priority**: 0-100 for a benchmark question. 70% is the gap between the most named competitor and Pilgrim
+  as a share of valid answers, 30% is related consumer posts (full marks at 5).
 - **model**: the provider's model name, with ` + web search` when it searches the web.
 - **total_questions**: benchmark questions with a valid answer in that run. The web search model is asked only the
   first 8 of the 20, so compare its share with its own earlier runs, not with other models. Failed calls are counted separately

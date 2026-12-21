@@ -150,6 +150,46 @@ class TrustInsights(Page[TrustInsight]):
     no_evidence: list[str]
 
 
+class QuestionVisibility(BaseModel):
+    question_id: str
+    question_text: str
+    answers: int
+    pilgrim_answers: int
+    top_competitor: str | None
+    top_competitor_answers: int
+    related_posts: int
+    content_priority: int
+
+
+class StrategyEvidence(BaseModel):
+    type: Literal["consumer_post", "brand_page", "ai_answer"]
+    text: str
+    url: str | None
+
+
+class StrategyItem(BaseModel):
+    id: str
+    concern: str
+    basis: Literal["observed", "hypothesis"]
+    confidence: Level
+    priority: Level
+    team: str
+    consumer_posts: int | None
+    evidence: list[StrategyEvidence]
+    questions: list[QuestionVisibility]
+    explanation: str
+    business_action: str
+    content_action: str
+    kpi: str
+
+
+class Strategy(BaseModel):
+    reviewed_on: str
+    window_days: int
+    items: list[StrategyItem]
+    opportunities: list[QuestionVisibility]
+
+
 class ContentDraft(BaseModel):
     draft_id: UUID
     question_group_id: UUID
@@ -158,6 +198,7 @@ class ContentDraft(BaseModel):
     title: str
     markdown: str
     evidence_links: list[str]
+    origin: Literal["ai", "edited"]
     review_status: Literal["pending_review", "needs_changes", "approved", "rejected"]
     created_at: Utc
 

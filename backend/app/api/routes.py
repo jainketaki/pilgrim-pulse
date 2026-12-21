@@ -11,7 +11,7 @@ from .. import pipeline, schemas
 from ..config import Settings
 from ..database import UNAVAILABLE, Database
 from ..database.migrate import available
-from ..services import exports, runs, trust, visibility
+from ..services import exports, runs, strategy, trust, visibility
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
@@ -116,9 +116,14 @@ def trust_insights(db: Db):
     return trust.latest(db)
 
 
+@router.get("/strategy", response_model=schemas.Strategy)
+def get_strategy(db: Db):
+    return strategy.report(db)
+
+
 @router.get("/content", response_model=schemas.Page[schemas.ContentDraft])
 def content(db: Db, limit: Limit = 30, offset: Offset = 0):
-    return page(db, "SELECT * FROM content_drafts ORDER BY created_at DESC, draft_id", {}, limit, offset)
+    return page(db, "SELECT * FROM content_drafts ORDER BY origin DESC, created_at DESC, draft_id", {}, limit, offset)
 
 
 @router.get("/runs", response_model=schemas.Page[schemas.Run])

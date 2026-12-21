@@ -90,6 +90,7 @@ export type ContentDraft = {
   title: string
   markdown: string
   evidence_links: string[]
+  origin: 'ai' | 'edited'
   review_status: 'pending_review' | 'needs_changes' | 'approved' | 'rejected'
   created_at: string
 }
@@ -104,6 +105,36 @@ export type TrustInsight = {
   confidence: Level
   suggested_action: string
   created_at: string
+}
+export type QuestionVisibility = {
+  question_id: string
+  question_text: string
+  answers: number
+  pilgrim_answers: number
+  top_competitor: string | null
+  top_competitor_answers: number
+  related_posts: number
+  content_priority: number
+}
+export type StrategyData = {
+  reviewed_on: string
+  window_days: number
+  items: {
+    id: string
+    concern: string
+    basis: 'observed' | 'hypothesis'
+    confidence: Level
+    priority: Level
+    team: string
+    consumer_posts: number | null
+    evidence: { type: 'consumer_post' | 'brand_page' | 'ai_answer'; text: string; url: string | null }[]
+    questions: QuestionVisibility[]
+    explanation: string
+    business_action: string
+    content_action: string
+    kpi: string
+  }[]
+  opportunities: QuestionVisibility[]
 }
 export type Overview = {
   signal_count: number

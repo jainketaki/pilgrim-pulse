@@ -1,0 +1,327 @@
+{
+  "reviewed_on": "2026-12-21",
+  "items": [
+    {
+      "id": "claim-credibility",
+      "concern": "Does this product really do what it claims?",
+      "basis": "observed",
+      "confidence": "medium",
+      "theme": "advertising credibility",
+      "priority": "high",
+      "team": "Product science, marketing and regulatory",
+      "evidence": [
+        {
+          "type": "consumer_post",
+          "text": "“It looks like all of them are lying, I have not seen anybody before and after.” A person comparing videos about hair loss options.",
+          "url": "https://medicalsciences.stackexchange.com/questions/26231"
+        },
+        {
+          "type": "consumer_post",
+          "text": "A person asks whether a hair loss shampoo helps after a watchdog stopped its adverts for lack of evidence. The post is about another brand.",
+          "url": "https://skeptics.stackexchange.com/questions/42358"
+        },
+        {
+          "type": "brand_page",
+          "text": "One page says “Reduces Hairfall in 14 Days” and “New Hair Growth in 28 Days”, and also says hair fall “may take several weeks to slow down” and to use it for “at least three months”.",
+          "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum"
+        },
+        {
+          "type": "brand_page",
+          "text": "The 100 ml page says the 28-day claim comes from a study of 32 people. We did not find the number of people on the 30 ml page, or for the “Consumer Study” percentages.",
+          "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-advanced-hair-growth-serum-100-ml"
+        }
+      ],
+      "questions": [
+        "v1-q02",
+        "v1-q19",
+        "v1-q20"
+      ],
+      "explanation": "Several timelines on one page may make it hard for shoppers and AI models to repeat one clear, believable answer. Not tested.",
+      "business_action": "Agree one results timeline and use it on every page. Beside each result claim, show the number of people, length and type of study, and publish a plain summary of the study. Ask regulatory to review “stops hair loss” and “helping with Alopecia”.",
+      "content_action": "Publish the serum guide draft, with an honest timeline and what to do if nothing changes.",
+      "kpi": "Result claims that show study size and length beside them; share of AI answers naming Pilgrim on these questions."
+    },
+    {
+      "id": "wrong-ai-facts",
+      "concern": "AI answers give details about Pilgrim that its own pages do not support",
+      "basis": "observed",
+      "confidence": "medium",
+      "theme": null,
+      "priority": "high",
+      "team": "E-commerce and SEO",
+      "evidence": [
+        {
+          "type": "ai_answer",
+          "text": "On 21 Dec 2026, 14 answers named Pilgrim. In 5 of them the serum was said to contain Korean ginseng. The word ginseng is on none of the four pages we checked, which list rice extract.",
+          "url": null
+        },
+        {
+          "type": "ai_answer",
+          "text": "Two answers called Pilgrim's formulas “FDA-approved”, which the four pages do not say. Three said the serum has a scent or fragrance.",
+          "url": null
+        },
+        {
+          "type": "brand_page",
+          "text": "The page describes the formula as “fragrance-free” and prints a full ingredient list.",
+          "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum"
+        }
+      ],
+      "questions": [
+        "v1-q02",
+        "v1-q04",
+        "v1-q05",
+        "v1-q20"
+      ],
+      "explanation": "The models may be using older product versions, retailer pages or guesses. The answers do not say which.",
+      "business_action": "Keep one checked fact sheet per product (ingredients, strengths, fragrance, price per ml, where it is made) and use the same wording on Pilgrim's site and retailer listings.",
+      "content_action": "Put a short “Product facts” block near the top of each product page, with matching Product structured data.",
+      "kpi": "Share of Pilgrim-naming answers with a wrong product fact, checked by hand each month."
+    },
+    {
+      "id": "transparency-credit",
+      "concern": "Which brands are open about their ingredients?",
+      "basis": "observed",
+      "confidence": "medium",
+      "theme": "ingredient transparency",
+      "priority": "high",
+      "team": "Brand and content",
+      "evidence": [
+        {
+          "type": "ai_answer",
+          "text": "On the transparency question, answers named Minimalist, Plum, Mamaearth and WOW Skin Science, but never Pilgrim. Gemini says Minimalist is “transparent about percentages”.",
+          "url": null
+        },
+        {
+          "type": "ai_answer",
+          "text": "In the two runs of 21 Dec 2026, words about transparency appeared beside Minimalist in 10 of the 30 answers naming it, and beside Pilgrim in none of 14. Pilgrim was described more often as affordable or toxin-free.",
+          "url": null
+        },
+        {
+          "type": "brand_page",
+          "text": "Pilgrim's page already lists every ingredient with its source and purpose, and prints the Redensyl, Anagain and Capilia percentages.",
+          "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum"
+        }
+      ],
+      "questions": [
+        "v1-q08"
+      ],
+      "explanation": "The information exists on single product pages, but we found no sign that AI models connect it with the brand as a whole. Not tested.",
+      "business_action": "Create one ingredient transparency page for the whole hair range: what each active does, its strength, who supplies it and what evidence exists.",
+      "content_action": "Write an ingredient explainer that separates evidence for an ingredient from evidence for the finished product.",
+      "kpi": "Answers naming Pilgrim on the transparency question."
+    },
+    {
+      "id": "missing-from-search-sources",
+      "concern": "AI web search finds other sites before Pilgrim's own",
+      "basis": "observed",
+      "confidence": "medium",
+      "theme": null,
+      "priority": "high",
+      "team": "SEO and partnerships",
+      "evidence": [
+        {
+          "type": "ai_answer",
+          "text": "On 21 Dec 2026 the web search model gave 13 valid answers. None of the pages its search returned was on Pilgrim's website. Mamaearth's site appeared for rosemary and onion oil, and WOW's site for onion oil.",
+          "url": null
+        },
+        {
+          "type": "ai_answer",
+          "text": "Most pages were shopping guides and shops, such as Nykaa, Health Shots, Vogue India and Outlook. Pilgrim appeared through two independent blog reviews.",
+          "url": "https://www.thepinkvelvetblog.com/pilgrim-hair-growth-serum-review"
+        },
+        {
+          "type": "brand_page",
+          "text": "Both brands publish FAQ data for search engines. Pilgrim's serum page answers usage questions. Mamaearth's onion oil page also asks “Which is the best onion oil for hair growth in India?” and marks up reviews and its returns policy, which Pilgrim's page does not.",
+          "url": "https://mamaearth.in/products/onion-hair-oil-for-hair-regrowth-hair-fall-control-with-redensyl-250ml"
+        }
+      ],
+      "questions": [
+        "v1-q02",
+        "v1-q03",
+        "v1-q06"
+      ],
+      "explanation": "The search tool does not say how it chooses pages. Another search engine may behave differently.",
+      "business_action": "Add real buyer questions and the returns policy to the structured data on product pages, with fair answers. Offer the guides that search returned most often accurate product facts and samples for honest review.",
+      "content_action": "Publish the three guides on Pilgrim's own site, each answering one buyer question directly.",
+      "kpi": "Answers whose sources include discoverpilgrim.com."
+    },
+    {
+      "id": "shampoo-oil-gap",
+      "concern": "Which shampoo should I use for hair fall?",
+      "basis": "observed",
+      "confidence": "high",
+      "theme": null,
+      "priority": "high",
+      "team": "Haircare category and partnerships",
+      "evidence": [
+        {
+          "type": "ai_answer",
+          "text": "No recorded answer to the four shampoo questions names Pilgrim. Pilgrim is named mostly in answers about serums.",
+          "url": null
+        },
+        {
+          "type": "ai_answer",
+          "text": "Reasons the models gave for rivals: Mamaearth's onion and plant keratin, “most popular budget” sulphate-free choice; WOW's argan oil, biotin and DHT-blocking claims. These are the models' words, not verified facts.",
+          "url": null
+        },
+        {
+          "type": "brand_page",
+          "text": "Pilgrim sells a 400 ml Redensyl and Anagain hair fall shampoo.",
+          "url": "https://discoverpilgrim.com/products/redensyl-anagain-hairfall-control-shampoo-400ml"
+        }
+      ],
+      "questions": [
+        "v1-q01",
+        "v1-q07",
+        "v1-q14",
+        "v1-q15"
+      ],
+      "explanation": "Unknown. The answers do not explain why Pilgrim is missing.",
+      "business_action": "Check whether the shampoo appears in the independent lists that the web search model reads, such as Nykaa, Health Shots and Outlook. Where it is missing, offer samples for honest review, not paid placement.",
+      "content_action": "Publish guidance on what a shampoo can and cannot do for hair fall, including hard water and dandruff.",
+      "kpi": "Answers naming Pilgrim across the four shampoo questions."
+    },
+    {
+      "id": "affordability",
+      "concern": "Is it worth the money?",
+      "basis": "observed",
+      "confidence": "low",
+      "theme": "affordability",
+      "priority": "medium",
+      "team": "Pricing and e-commerce",
+      "evidence": [
+        {
+          "type": "consumer_post",
+          "text": "A person with five years of hair fall asks before buying a root powder mix because it is “little expensive”.",
+          "url": "https://medicalsciences.stackexchange.com/questions/10691"
+        },
+        {
+          "type": "brand_page",
+          "text": "On 21 Dec 2026 the serum was listed at ₹26.5 per ml for 30 ml, ₹19.9 for 50 ml and ₹31.8 for the 25 ml roll-on.",
+          "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum"
+        },
+        {
+          "type": "brand_page",
+          "text": "The 100 ml pack was ₹1,999 on its own page and ₹1,895 on the main serum page.",
+          "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-advanced-hair-growth-serum-100-ml"
+        }
+      ],
+      "questions": [
+        "v1-q05",
+        "v1-q19"
+      ],
+      "explanation": "AI answers quoted Pilgrim serum prices from about ₹545 to ₹945, so price is a common but unreliable part of these answers.",
+      "business_action": "Correct the two prices for the 100 ml pack. Show cost per month at the recommended use once the daily amount is confirmed.",
+      "content_action": "Explain which steps of a routine are optional, so people can spend less.",
+      "kpi": "Price differences between pages (target zero); answers naming Pilgrim on the under ₹700 question."
+    },
+    {
+      "id": "brand-origin",
+      "concern": "Is Pilgrim Korean or Indian?",
+      "basis": "hypothesis",
+      "confidence": "low",
+      "theme": "brand-origin confusion",
+      "priority": "medium",
+      "team": "Brand and packaging",
+      "evidence": [
+        {
+          "type": "brand_page",
+          "text": "Country of origin: India. Made by Naturis Cosmetics in Jammu and marketed by a company in Mumbai. The same page promotes Korean rice ingredients.",
+          "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum"
+        },
+        {
+          "type": "brand_page",
+          "text": "The rosemary serum sold abroad also says “Made in India”.",
+          "url": "https://global.discoverpilgrim.com/products/rootactive-anti-hairfall-serum-with-spanish-rosemary"
+        },
+        {
+          "type": "ai_answer",
+          "text": "One answer calls Pilgrim a “K-beauty inspired brand in India”, which fits its pages.",
+          "url": null
+        }
+      ],
+      "questions": [
+        "v1-q04",
+        "v1-q17"
+      ],
+      "explanation": "None of the collected posts shows confusion about Pilgrim's origin. The pages do not say where the Korean-named ingredients are sourced.",
+      "business_action": "First ask customers whether they are confused. If they are, move “Made in India, inspired by Korean ingredients” near the product name and say where each named ingredient is sourced.",
+      "content_action": "Add the origin answer to the brand FAQ. The serum guide draft already has a short version.",
+      "kpi": "Share of surveyed customers who can say where Pilgrim products are made."
+    },
+    {
+      "id": "disappointment-support",
+      "concern": "What can I do if it does not work or irritates my scalp?",
+      "basis": "hypothesis",
+      "confidence": "low",
+      "theme": "product dissatisfaction",
+      "priority": "medium",
+      "team": "Customer care",
+      "evidence": [
+        {
+          "type": "brand_page",
+          "text": "The page gives an email address and phone number, and tells people to see a dermatologist if heavy hair fall continues.",
+          "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum"
+        },
+        {
+          "type": "brand_page",
+          "text": "The questions on the page do not explain refunds or what to do after a bad reaction. It links to a refund policy, which we did not read because the site asks automated tools not to.",
+          "url": "https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum"
+        }
+      ],
+      "questions": [],
+      "explanation": "We have no complaints about Pilgrim in the data, so we cannot say that customers are unhappy.",
+      "business_action": "Add a visible “If it is not working for you” section: stop-use advice, who to contact, reply time and refund terms.",
+      "content_action": "Cover disappointing results openly in the serum guide.",
+      "kpi": "First reply time and share of complaints solved, from Pilgrim's own support data."
+    },
+    {
+      "id": "inclusive-haircare",
+      "concern": "Is this right for my hair, age or gender?",
+      "basis": "hypothesis",
+      "confidence": "low",
+      "theme": "inclusive haircare",
+      "priority": "low",
+      "team": "Product and content",
+      "evidence": [
+        {
+          "type": "brand_page",
+          "text": "The serum, shampoo and rosemary serum pages say the products suit men and women. They give little guidance by hair type.",
+          "url": "https://discoverpilgrim.com/products/redensyl-anagain-hairfall-control-shampoo-400ml"
+        }
+      ],
+      "questions": [
+        "v1-q09",
+        "v1-q10",
+        "v1-q11",
+        "v1-q18"
+      ],
+      "explanation": "Too few posts to judge.",
+      "business_action": "Add a small “Who it is for, and who should ask a doctor first” table to each hair product page, covering pregnancy and breastfeeding after medical review.",
+      "content_action": "Write a beginner routine for men and for women that differs only where the evidence does.",
+      "kpi": "Answers naming Pilgrim on the curly hair and postpartum questions."
+    }
+  ],
+  "topics": {
+    "v1-q01": "shampoo|soap|wash",
+    "v1-q02": "serum|supposed to|actually worked|really help",
+    "v1-q03": "rosemary|\\boils?\\b",
+    "v1-q04": "redensyl|anagain",
+    "v1-q05": "expensive|cheap|afford|price|cost",
+    "v1-q06": "onion",
+    "v1-q07": "shampoo|soap|sul(?:ph|f)ate",
+    "v1-q08": "chemicals?|side effects?|(?:what|which) ingredients",
+    "v1-q09": "\\bwom[ae]n\\b|female",
+    "v1-q10": "\\bm[ae]n\\b|\\bmale\\b",
+    "v1-q11": "pregnan|postpartum|after birth",
+    "v1-q12": "hairline|forehead",
+    "v1-q13": "\\boils?\\b",
+    "v1-q14": "hard water|shampoo|wash",
+    "v1-q15": "dandruff",
+    "v1-q16": "routine|solution|natural ways",
+    "v1-q17": "\\bbrands?\\b",
+    "v1-q18": "curly|wavy|frizzy",
+    "v1-q19": "expensive|worth|supposed to|actually worked",
+    "v1-q20": "minoxidil"
+  }
+}

@@ -9,7 +9,7 @@ const VIEWS = {
   questions: ['Questions', Questions],
   visibility: ['AI visibility', Visibility],
   content: ['Content Studio', ContentStudio],
-  trust: ['Trust', Trust],
+  trust: ['Trust and actions', Trust],
 } as const
 type ViewName = keyof typeof VIEWS
 

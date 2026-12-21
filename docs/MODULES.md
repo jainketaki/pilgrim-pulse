@@ -14,6 +14,8 @@ mentions → write drafts → export files. The pipeline runs these steps in ord
 | `services/visibility.py` | Asks two AI models the same 20 questions, and a third model with web search the first 8. Records full answers. | Web search uses most of the free daily allowance, hence 8. A fixed, versioned list makes weeks comparable. No question names a brand, so they do not steer the answer. |
 | `services/trust.py` | Counts posts that match six possible trust concerns. | Concerns without evidence are reported as such. Severity is our judgement; confidence depends on the number of posts. |
 | `services/drafts.py` | Asks an AI to write content for top questions. | Source links are added by code, so the AI cannot invent them. Risky medical wording is sent back once for a rewrite; if it is still there, the draft is flagged and not exported. |
+| `services/strategy.py`, `strategy.json` | Joins our written analysis with live counts, and ranks buyer questions for content. | The reasoning is ours and has a review date. The numbers come from the database, so they stay current. |
+| `editorial.py`, `backend/editorial/` | Loads the edited drafts into the database. | It refuses a draft that cites a post we never collected. |
 | `services/runs.py` | Allows one run at a time and limits manual runs. | The database enforces this, so it holds even if two servers start a run together. |
 | `pipeline/` | Runs the steps in order and records the result. | If one service fails, the rest continues and the run is marked "partial". A time limit stops long runs. |
 | `api/` | Gives the dashboard its data. | Everything is read-only except starting a run, which needs a secret. |

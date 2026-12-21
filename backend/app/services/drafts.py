@@ -65,10 +65,11 @@ def default_writer(settings: Settings):
 
 def create(db: Database, run_id, write, deadline: float, limit: int = 3):
     """Yields each saved draft's title. A group is written about once, or again if its drafts all need changes."""
-    groups = db.query("""SELECT group_id, canonical_question FROM question_group_stats g WHERE content_recommended
+    # Questions about products and routines come first, because they are closer to a purchase.
+    groups = db.query(r"""SELECT group_id, canonical_question FROM question_group_stats g WHERE content_recommended
                          AND NOT EXISTS (SELECT 1 FROM content_drafts d WHERE d.question_group_id = g.group_id
                                          AND d.review_status <> 'needs_changes')
-                         ORDER BY rank LIMIT %s""", (limit,))
+                         ORDER BY canonical_question ~* '\y(shampoos?|serums?|oils?|juice|supplements?|solutions?|routine)\y' DESC, rank LIMIT %s""", (limit,))
     for group in groups:
         if time.monotonic() >= deadline:
             return

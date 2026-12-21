@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Badge, Button, Card, Empty, ExportButton, Load, SourceLink } from '../components/ui'
 import { formatDate, useApi, type List, type Overview as OverviewData, type Question, type Run, type Signal, type TrustInsight } from '../lib/api'
+import { Recommendations } from './Strategy'
 
 const SOURCE = { stackexchange: 'Stack Exchange', youtube: 'YouTube', reddit: 'Reddit' }
 const SOURCE_STATUS = { ok: 'Collected', failed: 'Failed', disabled: 'Off until access is authorized', not_configured: 'Needs an API key' }
@@ -181,6 +182,8 @@ export function Questions() {
 export function Trust() {
   const state = useApi<List<TrustInsight> & { no_evidence: string[] }>('/trust-insights')
   return (
+    <div className="grid gap-5">
+    <Recommendations />
     <Card title="Trust and grievances" note="These themes are ideas being tested. Matches use keywords, so read the posts before acting.">
       <Load state={state}>
         {({ items, no_evidence }) => (
@@ -214,5 +217,6 @@ export function Trust() {
         )}
       </Load>
     </Card>
+    </div>
   )
 }

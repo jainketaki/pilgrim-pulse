@@ -1,11 +1,12 @@
 import { Copy, Download } from 'lucide-react'
 import { useState } from 'react'
 import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { Badge, Button, Card, Empty, LatestProblem, Load, SourceLink } from '../components/ui'
 import { formatDate, saveFile, useApi, type ContentDraft, type List } from '../lib/api'
 
 const FORMAT = { faq: 'FAQ', blog_section: 'Blog section', comparison: 'Comparison' }
-const REVIEW = { pending_review: 'Waiting for review', needs_changes: 'Check medical wording', approved: 'Approved', rejected: 'Rejected' }
+const REVIEW = { pending_review: 'Waiting for review', needs_changes: 'Needs changes', approved: 'Approved', rejected: 'Rejected' }
 
 // The card already shows the title and the source links, so the preview leaves them out.
 const previewText = (markdown: string) => markdown.replace(/^\s*#\s+.+\n/, '').split('\n## Source discussions\n')[0]
@@ -20,6 +21,7 @@ function Draft({ draft }: { draft: ContentDraft }) {
     <Card title={draft.title}>
       <p className="flex flex-wrap items-center gap-2">
         <Badge>{FORMAT[draft.format]}</Badge>
+        <Badge>{draft.origin === 'edited' ? 'Edited and sourced' : 'First AI draft'}</Badge>
         <Badge>{REVIEW[draft.review_status]}</Badge>
         <Badge>{formatDate(draft.created_at)}</Badge>
       </p>
@@ -36,7 +38,7 @@ function Draft({ draft }: { draft: ContentDraft }) {
       ) : (
         // react-markdown ignores raw HTML, so text written by an AI cannot run code here.
         <div className="markdown mt-4 max-w-prose text-sm">
-          <Markdown components={{ a: ({ href, children }) => <SourceLink url={href ?? ''}>{children}</SourceLink>, img: () => null }}>
+          <Markdown remarkPlugins={[remarkGfm]} components={{ a: ({ href, children }) => <SourceLink url={href ?? ''}>{children}</SourceLink>, img: () => null }}>
             {previewText(draft.markdown)}
           </Markdown>
         </div>
@@ -56,7 +58,7 @@ export function ContentStudio() {
       {({ items, total }) => items.length ? (
         <div className="grid gap-5">
           <p className="text-sm text-muted">
-            AI-written drafts. A person should check facts and wording before publishing.
+            AI-written drafts. Edited ones come first and link to their references. A person should check facts and wording before publishing.
             {total > items.length && ` Showing the newest ${items.length} of ${total}.`}
           </p>
           {items.map((d) => <Draft key={d.draft_id} draft={d} />)}

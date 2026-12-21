@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import psycopg
 import pytest
 
-from app import pipeline
+from app import editorial, pipeline
 from app.database.migrate import available, migrate
 from app.providers.ai import Answer, Model
 from app.providers.base import RawSignal
@@ -182,6 +182,29 @@ def test_only_drafts_that_need_changes_are_written_again(db, settings, client):
         return client.get("/api/content").json()["total"]
 
     assert [drafts_after(s) for s in ("pending_review", "pending_review", "rejected", "needs_changes")] == [1, 1, 1, 2]
+
+
+def test_edited_drafts_must_cite_stored_posts_and_are_exported_first(db, settings, client, tmp_path):
+    run(db, settings, writer=lambda p: "# AI version\n\nText.")
+    draft = tmp_path / "1.md"
+    draft.write_text("format: faq\n---\n# Edited version\n\nText.\n\n## Source discussions\n\n- <https://example.test/1>\n", encoding="utf8")
+    assert editorial.load(db, tmp_path) == editorial.load(db, tmp_path) == ["Edited version"]
+    items = client.get("/api/content").json()["items"]
+    assert [(d["title"], d["origin"]) for d in items] == [("Edited version", "edited"), ("AI version", "ai")]
+    draft.write_text("format: faq\n---\n# X\n\n## Source discussions\n\n- <https://example.test/unknown>\n", encoding="utf8")
+    with pytest.raises(ValueError, match="not stored posts"):
+        editorial.load(db, tmp_path)
+
+
+def test_strategy_joins_written_analysis_with_live_counts(db, settings, client, tmp_path):
+    empty = client.get("/api/strategy").json()
+    assert empty["opportunities"] == [] and all(i["questions"] == [] for i in empty["items"])
+    run(db, settings, models={"m": lambda q: Answer("Mamaearth is popular." if "shampoo" in q else "Pilgrim is popular.")}, output=tmp_path)
+    body = client.get("/api/strategy").json()
+    assert (body["opportunities"][0]["pilgrim_answers"], body["opportunities"][0]["top_competitor"]) == (0, "Mamaearth")
+    gap = next(i for i in body["items"] if i["id"] == "shampoo-oil-gap")
+    assert [q["top_competitor_answers"] for q in gap["questions"]] == [1, 1, 1, 1] and len(body["opportunities"]) == 20
+    assert "| Mamaearth (1) |" in (tmp_path / "strategic_recommendations.md").read_text(encoding="utf8")
 
 
 # Run limits

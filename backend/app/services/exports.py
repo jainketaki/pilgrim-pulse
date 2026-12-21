@@ -6,6 +6,7 @@ from datetime import timezone
 from pathlib import Path
 
 from ..database import Database
+from . import strategy
 from .visibility import share_of_voice
 
 
@@ -39,10 +40,11 @@ def write_all(db: Database, folder: Path) -> None:
     content.mkdir(parents=True, exist_ok=True)
     (folder / "questions.csv").write_text(questions_csv(db), encoding="utf8", newline="\n")
     (folder / "share_of_voice.csv").write_text(share_of_voice_csv(db), encoding="utf8", newline="\n")
-    # Drafts with flagged medical wording, or rejected by a reviewer, are never exported.
+    (folder / "strategic_recommendations.md").write_text(strategy.markdown(db), encoding="utf8", newline="\n")
+    # Edited drafts come first. Drafts with flagged medical wording, or rejected by a reviewer, are never exported.
     drafts = db.query("""SELECT d.title, d.markdown FROM content_drafts d
                          JOIN question_group_stats q ON q.group_id = d.question_group_id
-                         WHERE d.review_status IN ('pending_review', 'approved') ORDER BY q.rank, d.created_at LIMIT 3""")
+                         WHERE d.review_status IN ('pending_review', 'approved') ORDER BY d.origin DESC, q.rank, d.created_at LIMIT 3""")
     if drafts:
         for old in content.glob("draft-*.md"):
             old.unlink()

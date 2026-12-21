@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Badge, Card, Empty, ExportButton, LatestProblem, Load, SourceLink } from '../components/ui'
 import { formatDate, useApi, type AiAnswer, type List, type ShareOfVoice, type VisibilityData } from '../lib/api'
+import { Opportunities } from './Strategy'
 
 const percent = (r: ShareOfVoice) => Math.round((100 * r.answers_mentioning) / r.total_questions)
+// Two runs can share a date, so the time keeps them apart.
+const runLabel = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 const SERIES = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)']
 const tick = { fill: 'var(--color-muted)', fontSize: 12 }
 const tooltip = {
@@ -42,14 +45,14 @@ function Latest({ rows }: { rows: ShareOfVoice[] }) {
 function Trend({ rows, models }: { rows: ShareOfVoice[]; models: string[] }) {
   const byRun = new Map<string, Record<string, string | number>>()
   for (const r of rows.filter((r) => r.brand === 'Pilgrim'))
-    byRun.set(r.run_id, { ...byRun.get(r.run_id), date: formatDate(r.run_at), [r.model]: percent(r) })
+    byRun.set(r.run_id, { ...byRun.get(r.run_id), date: runLabel(r.run_at), [r.model]: percent(r) })
   if (byRun.size < 2) return <Empty>A trend needs at least two measured runs. There {byRun.size === 1 ? 'is one' : 'are none'} so far.</Empty>
   return (
     <div className="h-64">
       <ResponsiveContainer>
         <LineChart data={[...byRun.values()]} margin={{ right: 16 }}>
           <CartesianGrid vertical={false} stroke="var(--color-line)" />
-          <XAxis dataKey="date" tick={tick} stroke="var(--color-axis)" tickLine={false} />
+          <XAxis dataKey="date" interval="preserveStartEnd" padding={{ left: 56, right: 56 }} tick={tick} stroke="var(--color-axis)" tickLine={false} />
           <YAxis domain={[0, 100]} unit="%" tick={tick} width={44} axisLine={false} tickLine={false} />
           <Tooltip {...tooltip} formatter={(v) => `${v}%`} />
           {models.length > 1 && <Legend formatter={(v) => <span className="text-ink text-xs">{v}</span>} />}
@@ -143,7 +146,7 @@ export function Visibility() {
                 {models.map((m) => {
                   const last = valid.filter((r) => r.model === m).at(-1)!
                   return (
-                    <Card key={m} title={m} note="Share of answers that name each brand. An answer can name several.">
+                    <Card key={m} title={m} note={`Share of answers that name each brand. ${m.includes('web search') ? 'Uses live web search.' : 'Answers from memory, so this is an indicator and not a live search ranking.'}`}>
                       <Latest rows={valid.filter((r) => r.model === m && r.run_id === last.run_id)} />
                     </Card>
                   )
@@ -156,13 +159,14 @@ export function Visibility() {
           )
         }}
       </Load>
+      <Opportunities />
       <Card title="Sources behind the AI answers" note="Websites returned by the AI model's own web search. Models without web search give no sources.">
         <Load state={state}>
           {({ cited_sources: items }) =>
             items.length ? (
               <table className="w-full text-sm">
                 <thead className="text-left text-muted">
-                  <tr><th className="py-2 font-medium">Website</th><th className="py-2 text-right font-medium">Answers using it</th></tr>
+                  <tr><th className="py-2 font-medium">Website</th><th className="py-2 text-right font-medium">Answers where it appeared</th></tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {items.map((c) => (
