@@ -55,7 +55,8 @@ Each weekly run rewrites these files:
 | `output/strategic_recommendations.md` | Action matrix and content priorities |
 
 `output/GEO_IMPACT_REPORT.md` is a dated baseline report and is not rewritten. `output/experiments/` holds a small
-simulation that is separate from the benchmark.
+simulation that is separate from the benchmark. `output/PUBLIC_WEB_RESEARCH.md` is supplementary research done by hand; it is
+not collected data and is not rewritten.
 
 To change an edited draft, edit it in `backend/editorial`, then run `python -m app.editorial` in `backend`.
 

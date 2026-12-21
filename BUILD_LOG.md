@@ -144,3 +144,26 @@ On questions answered in both runs, Pilgrim's totals did not change for any mode
 - The answers of two models come from memory and are not live search rankings.
 - Drafts need a brand, medical and legal review.
 - The Docker image and GitHub workflows have not been run. Docker is not installed on this machine.
+
+## 2026-12-21: impact report, simulation and web research
+
+**Decisions**
+- `output/GEO_IMPACT_REPORT.md` labels every number as measured, variation, simulation or target. It claims no improvement,
+  because nothing has been published.
+- The simulation is kept out of the database and the CSV. Pilgrim went from 0 to 4 of 4 answers when we supplied text about it,
+  which is expected. The model also invented prices and study lengths, which is the useful result.
+- `output/PUBLIC_WEB_RESEARCH.md` was researched by hand. Only pages allowed by robots.txt were opened. Shop reviews and one
+  complaint were seen only in search summaries, are marked low confidence, and are not used in the drafts.
+- No Reddit page was opened or stored. Reddit's external data access is still not authorized.
+- Findings from official pages appear in the dashboard as existing "Brand website" evidence, so the API and database are unchanged.
+
+**Main finding:** Pilgrim's product page advertises less hair fall in 14 days, while its blog says 12 to 16 weeks, with more shedding
+often seen at first.
+
+**Bugs found and fixed**
+- Backend tests failed on GitHub's Linux machine: the test database address ends with a socket path there, and replacing the
+  database name broke it. CI passes since commit 26b4a64.
+- The medical wording filter rejected a draft for the word "guarantee" in a refund sentence and a link. The draft was reworded and
+  the filter was left as it is.
+
+**Verified:** 81 backend tests. `questions.csv` and `share_of_voice.csv` were identical before and after the export.

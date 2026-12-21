@@ -16,6 +16,7 @@ mentions → write drafts → export files. The pipeline runs these steps in ord
 | `services/drafts.py` | Asks an AI to write content for top questions. | Source links are added by code, so the AI cannot invent them. Risky medical wording is sent back once for a rewrite; if it is still there, the draft is flagged and not exported. |
 | `services/strategy.py`, `strategy.json` | Joins our written analysis with live counts, and ranks buyer questions for content. | The reasoning is ours and has a review date. The numbers come from the database, so they stay current. |
 | `editorial.py`, `backend/editorial/` | Loads the edited drafts into the database. | It refuses a draft that cites a post we never collected. |
+| `backend/experiments/geo_simulation.py` | Asks four benchmark questions with and without our draft text, by hand only. | It shows how a model uses our content once it has it. It says nothing about real visibility, so it never writes to the database or `share_of_voice.csv`. |
 | `services/runs.py` | Allows one run at a time and limits manual runs. | The database enforces this, so it holds even if two servers start a run together. |
 | `pipeline/` | Runs the steps in order and records the result. | If one service fails, the rest continues and the run is marked "partial". A time limit stops long runs. |
 | `api/` | Gives the dashboard its data. | Everything is read-only except starting a run, which needs a secret. |
