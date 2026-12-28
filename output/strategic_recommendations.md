@@ -12,15 +12,15 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 | Concern | Evidence | Visibility gap | Business improvement | Content | KPI |
 |---|---|---|---|---|---|
-| Does this product really do what it claims? | Observed, posts: 13 | Pilgrim in 4 of 13 answers | Agree one results timeline and use it on every page, including the blog, which now contradicts the product page. Beside each result claim, show the number of people, length and type of study, and publish a plain summary of the study. Ask regulatory to review “stops hair loss” and “helping with Alopecia”. | Publish the serum guide draft, with an honest timeline and what to do if nothing changes. | Result claims that show study size and length beside them; share of AI answers naming Pilgrim on these questions. |
-| AI answers give details about Pilgrim that its own pages do not support | Observed | Pilgrim in 6 of 20 answers | Keep one checked fact sheet per product (ingredients, strengths, fragrance, price per ml, where it is made) and use the same wording on Pilgrim's site and retailer listings. Confirm what “FDA-approved” refers to, then ask publications to correct it if needed. | Put a short “Product facts” block near the top of each product page, with matching Product structured data. | Share of Pilgrim-naming answers with a wrong product fact, checked by hand each month. |
-| Which brands are open about their ingredients? | Observed, posts: 2 | Pilgrim in 0 of 5 answers | Create one ingredient transparency page for the whole hair range: what each active does, its strength, who supplies it and what evidence exists. Correct the blog so it also states that Pilgrim prints its own percentages. | Write an ingredient explainer that separates evidence for an ingredient from evidence for the finished product. | Answers naming Pilgrim on the transparency question. |
-| AI web search finds other sites before Pilgrim's own | Observed | Pilgrim in 3 of 16 answers | Add real buyer questions and the returns policy to the structured data on product pages, with fair answers. Offer the guides that search returned most often accurate product facts and samples for honest review. | Publish the three guides on Pilgrim's own site, each answering one buyer question directly. | Answers whose sources include discoverpilgrim.com. |
-| Which shampoo should I use for hair fall? | Observed | Pilgrim in 0 of 20 answers | Check whether the shampoo appears in the independent lists that the web search model reads, such as Nykaa, Health Shots and Outlook. Where it is missing, offer samples for honest review, not paid placement. | Publish guidance on what a shampoo can and cannot do for hair fall, including hard water and dandruff. | Answers naming Pilgrim across the four shampoo questions. |
-| Is it worth the money? | Observed, posts: 3 | Pilgrim in 2 of 9 answers | Correct the two prices for the 100 ml pack. Show cost per month at the recommended use once the daily amount is confirmed. | Explain which steps of a routine are optional, so people can spend less. | Price differences between pages (target zero); answers naming Pilgrim on the under ₹700 question. |
-| Is Pilgrim Korean or Indian? | Hypothesis, posts: 0 | Pilgrim in 3 of 10 answers | First ask customers whether they are confused. If they are, move “Made in India, inspired by Korean ingredients” near the product name and say where each named ingredient is sourced. | Add the origin answer to the brand FAQ. The serum guide draft already has a short version. | Share of surveyed customers who can say where Pilgrim products are made. |
+| Does this product really do what it claims? | Observed, posts: 13 | Pilgrim in 5 of 20 answers | Agree one results timeline and use it on every page, including the blog, which now contradicts the product page. Beside each result claim, show the number of people, length and type of study, and publish a plain summary of the study. Ask regulatory to review “stops hair loss” and “helping with Alopecia”. | Publish the serum guide draft, with an honest timeline and what to do if nothing changes. | Result claims that show study size and length beside them; share of AI answers naming Pilgrim on these questions. |
+| AI answers give details about Pilgrim that its own pages do not support | Observed | Pilgrim in 9 of 31 answers | Keep one checked fact sheet per product (ingredients, strengths, fragrance, price per ml, where it is made) and use the same wording on Pilgrim's site and retailer listings. Confirm what “FDA-approved” refers to, then ask publications to correct it if needed. | Put a short “Product facts” block near the top of each product page, with matching Product structured data. | Share of Pilgrim-naming answers with a wrong product fact, checked by hand each month. |
+| Which brands are open about their ingredients? | Observed, posts: 2 | Pilgrim in 0 of 8 answers | Create one ingredient transparency page for the whole hair range: what each active does, its strength, who supplies it and what evidence exists. Correct the blog so it also states that Pilgrim prints its own percentages. | Write an ingredient explainer that separates evidence for an ingredient from evidence for the finished product. | Answers naming Pilgrim on the transparency question. |
+| AI web search finds other sites before Pilgrim's own | Observed | Pilgrim in 3 of 25 answers | Add real buyer questions and the returns policy to the structured data on product pages, with fair answers. Offer the guides that search returned most often accurate product facts and samples for honest review. | Publish the three guides on Pilgrim's own site, each answering one buyer question directly. | Answers whose sources include discoverpilgrim.com. |
+| Which shampoo should I use for hair fall? | Observed | Pilgrim in 0 of 30 answers | Check whether the shampoo appears in the independent lists that the web search model reads, such as Nykaa, Health Shots and Outlook. Where it is missing, offer samples for honest review, not paid placement. | Publish guidance on what a shampoo can and cannot do for hair fall, including hard water and dandruff. | Answers naming Pilgrim across the four shampoo questions. |
+| Is it worth the money? | Observed, posts: 3 | Pilgrim in 3 of 14 answers | Correct the two prices for the 100 ml pack. Show cost per month at the recommended use once the daily amount is confirmed. | Explain which steps of a routine are optional, so people can spend less. | Price differences between pages (target zero); answers naming Pilgrim on the under ₹700 question. |
+| Is Pilgrim Korean or Indian? | Hypothesis, posts: 0 | Pilgrim in 5 of 15 answers | First ask customers whether they are confused. If they are, move “Made in India, inspired by Korean ingredients” near the product name and say where each named ingredient is sourced. | Add the origin answer to the brand FAQ. The serum guide draft already has a short version. | Share of surveyed customers who can say where Pilgrim products are made. |
 | What can I do if it does not work or irritates my scalp? | Hypothesis, posts: 0 | Not measured | Link the existing grievance steps and reply times from every hair product page, in a visible “If it is not working for you” section with stop-use advice and return terms. Review whether to bring back a guarantee, using refund cost data. | Cover disappointing results openly in the serum guide. | Hair product pages that link to the grievance steps; first reply time and share of complaints solved, from Pilgrim's own support data. |
-| Is this right for my hair, age or gender? | Hypothesis, posts: 1 | Pilgrim in 3 of 15 answers | Add a small “Who it is for, and who should ask a doctor first” table to each hair product page, covering pregnancy and breastfeeding after medical review. | Write a beginner routine for men and for women that differs only where the evidence does. | Answers naming Pilgrim on the curly hair and postpartum questions. |
+| Is this right for my hair, age or gender? | Hypothesis, posts: 1 | Pilgrim in 5 of 23 answers | Add a small “Who it is for, and who should ask a doctor first” table to each hair product page, covering pregnancy and breastfeeding after medical review. | Write a beginner routine for men and for women that differs only where the evidence does. | Answers naming Pilgrim on the curly hair and postpartum questions. |
 
 ## Content priorities
 
@@ -28,16 +28,16 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 | Buyer question | Priority | Name Pilgrim | Most named competitor | Related posts |
 |---|---|---|---|---|
-| What is a good hair fall routine using Indian brands? | 100 | 0 of 4 | Mamaearth, 4 of 4 | 5 |
-| What is the best sulphate-free shampoo for hair fall in India? | 94 | 0 of 6 | Mamaearth, 6 of 6 | 4 |
-| What is the best shampoo for hair fall in India? | 88 | 0 of 6 | Mamaearth, 5 of 6 | 5 |
-| What is the best hair oil for hair growth in India? | 88 | 0 of 4 | Mamaearth, 4 of 4 | 3 |
-| Which shampoo is best for hair fall caused by hard water in India? | 82 | 0 of 4 | Mamaearth, 3 of 4 | 5 |
-| What are the best hair fall products for women in India? | 71 | 1 of 3 | Mamaearth, 3 of 3 | 4 |
-| Which products help with postpartum hair fall in India? | 70 | 0 of 4 | Mamaearth, 4 of 4 | 0 |
-| Which onion hair oil is best for hair fall in India? | 68 | 1 of 5 | Mamaearth, 5 of 5 | 2 |
-| Which hair care brands in India are transparent about their ingredients? | 68 | 0 of 5 | Plum, 4 of 5 | 2 |
-| Which hair growth serum is best in India? | 58 | 1 of 5 | Minimalist, 3 of 5 | 5 |
+| What is the best sulphate-free shampoo for hair fall in India? | 94 | 0 of 9 | Mamaearth, 9 of 9 | 4 |
+| What is a good hair fall routine using Indian brands? | 88 | 1 of 6 | Mamaearth, 6 of 6 | 5 |
+| What is the best shampoo for hair fall in India? | 84 | 0 of 9 | Mamaearth, 7 of 9 | 5 |
+| Which shampoo is best for hair fall caused by hard water in India? | 77 | 0 of 6 | Mamaearth, 4 of 6 | 5 |
+| Which onion hair oil is best for hair fall in India? | 73 | 1 of 8 | Mamaearth, 8 of 8 | 2 |
+| Which products help with postpartum hair fall in India? | 70 | 0 of 6 | Mamaearth, 6 of 6 | 0 |
+| What are the best hair fall products for women in India? | 66 | 2 of 5 | Mamaearth, 5 of 5 | 4 |
+| Which hair growth serum is best in India? | 65 | 1 of 8 | Minimalist, 5 of 8 | 5 |
+| What is the best hair oil for hair growth in India? | 65 | 0 of 6 | Mamaearth, 4 of 6 | 3 |
+| Which hair care brands in India are transparent about their ingredients? | 64 | 0 of 8 | Plum, 6 of 8 | 2 |
 
 ## 1. Does this product really do what it claims?
 
@@ -54,9 +54,9 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 | Buyer question | Answers | Name Pilgrim | Most named competitor |
 |---|---|---|---|
-| Which hair growth serum is best in India? | 5 | 1 | Minimalist (3) |
-| Which hair growth serums in India are worth the money? | 4 | 1 | Minimalist (2) |
-| Which non-minoxidil hair serum should I buy in India? | 4 | 2 | Minimalist (2) |
+| Which hair growth serum is best in India? | 8 | 1 | Minimalist (5) |
+| Which hair growth serums in India are worth the money? | 6 | 1 | Minimalist (3) |
+| Which non-minoxidil hair serum should I buy in India? | 6 | 3 | Mamaearth (4) |
 
 **Possible explanation:** Several timelines on one page may make it hard for shoppers and AI models to repeat one clear, believable answer. Not tested.
 
@@ -78,10 +78,10 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 | Buyer question | Answers | Name Pilgrim | Most named competitor |
 |---|---|---|---|
-| Which hair growth serum is best in India? | 5 | 1 | Minimalist (3) |
-| Which Indian brands make a good Redensyl hair serum? | 6 | 2 | Minimalist (3) |
-| What is the best affordable hair serum for thinning hair under 700 rupees? | 5 | 1 | Minimalist (2) |
-| Which non-minoxidil hair serum should I buy in India? | 4 | 2 | Minimalist (2) |
+| Which hair growth serum is best in India? | 8 | 1 | Minimalist (5) |
+| Which Indian brands make a good Redensyl hair serum? | 9 | 3 | Mamaearth (5) |
+| What is the best affordable hair serum for thinning hair under 700 rupees? | 8 | 2 | Minimalist (3) |
+| Which non-minoxidil hair serum should I buy in India? | 6 | 3 | Mamaearth (4) |
 
 **Possible explanation:** The models may be using older product versions, retailer pages or guesses. The answers do not say which. A 2024 Inc42 profile also uses “FDA-approved”, so press coverage is one possible source. In a 2021 interview the founder referred to the Maharashtra FDA, a state regulator.
 
@@ -105,7 +105,7 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 | Buyer question | Answers | Name Pilgrim | Most named competitor |
 |---|---|---|---|
-| Which hair care brands in India are transparent about their ingredients? | 5 | 0 | Plum (4) |
+| Which hair care brands in India are transparent about their ingredients? | 8 | 0 | Plum (6) |
 
 **Possible explanation:** The information exists on single product pages, but we found no sign that AI models connect it with the brand as a whole. Not tested.
 
@@ -127,9 +127,9 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 | Buyer question | Answers | Name Pilgrim | Most named competitor |
 |---|---|---|---|
-| Which hair growth serum is best in India? | 5 | 1 | Minimalist (3) |
-| Is rosemary oil actually good for hair growth, and which brand should I buy in India? | 6 | 1 | Minimalist (1) |
-| Which onion hair oil is best for hair fall in India? | 5 | 1 | Mamaearth (5) |
+| Which hair growth serum is best in India? | 8 | 1 | Minimalist (5) |
+| Is rosemary oil actually good for hair growth, and which brand should I buy in India? | 9 | 1 | Minimalist (2) |
+| Which onion hair oil is best for hair fall in India? | 8 | 1 | Mamaearth (8) |
 
 **Possible explanation:** The search tool does not say how it chooses pages. Another search engine may behave differently.
 
@@ -151,10 +151,10 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 | Buyer question | Answers | Name Pilgrim | Most named competitor |
 |---|---|---|---|
-| What is the best shampoo for hair fall in India? | 6 | 0 | Mamaearth (5) |
-| What is the best sulphate-free shampoo for hair fall in India? | 6 | 0 | Mamaearth (6) |
-| Which shampoo is best for hair fall caused by hard water in India? | 4 | 0 | Mamaearth (3) |
-| Which shampoo is best for both dandruff and hair fall in India? | 4 | 0 | Mamaearth (1) |
+| What is the best shampoo for hair fall in India? | 9 | 0 | Mamaearth (7) |
+| What is the best sulphate-free shampoo for hair fall in India? | 9 | 0 | Mamaearth (9) |
+| Which shampoo is best for hair fall caused by hard water in India? | 6 | 0 | Mamaearth (4) |
+| Which shampoo is best for both dandruff and hair fall in India? | 6 | 0 | Mamaearth (2) |
 
 **Possible explanation:** Unknown. The answers do not explain why Pilgrim is missing.
 
@@ -177,8 +177,8 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 | Buyer question | Answers | Name Pilgrim | Most named competitor |
 |---|---|---|---|
-| What is the best affordable hair serum for thinning hair under 700 rupees? | 5 | 1 | Minimalist (2) |
-| Which hair growth serums in India are worth the money? | 4 | 1 | Minimalist (2) |
+| What is the best affordable hair serum for thinning hair under 700 rupees? | 8 | 2 | Minimalist (3) |
+| Which hair growth serums in India are worth the money? | 6 | 1 | Minimalist (3) |
 
 **Possible explanation:** AI answers quoted Pilgrim serum prices from about ₹545 to ₹945, so price is a common but unreliable part of these answers.
 
@@ -201,8 +201,8 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 | Buyer question | Answers | Name Pilgrim | Most named competitor |
 |---|---|---|---|
-| Which Indian brands make a good Redensyl hair serum? | 6 | 2 | Minimalist (3) |
-| Which Indian D2C brands are best for hair care? | 4 | 1 | Mamaearth (4) |
+| Which Indian brands make a good Redensyl hair serum? | 9 | 3 | Mamaearth (5) |
+| Which Indian D2C brands are best for hair care? | 6 | 2 | Plum (6) |
 
 **Possible explanation:** None of the collected posts shows confusion about Pilgrim's origin. The pages do not say where the Korean-named ingredients are sourced. In a 2021 interview the company said it sources ingredients from places such as Jeju Island in South Korea, but that article describes the wider range and does not say which hair products use them.
 
@@ -243,10 +243,10 @@ Written analysis reviewed on 2026-12-21. Visibility covers valid AI answers from
 
 | Buyer question | Answers | Name Pilgrim | Most named competitor |
 |---|---|---|---|
-| What are the best hair fall products for women in India? | 3 | 1 | Mamaearth (3) |
-| What are the best hair fall products for men in India? | 4 | 2 | Mamaearth (3) |
-| Which products help with postpartum hair fall in India? | 4 | 0 | Mamaearth (4) |
-| What is the best hair serum for curly hair with hair fall in India? | 4 | 0 | Minimalist (2) |
+| What are the best hair fall products for women in India? | 5 | 2 | Mamaearth (5) |
+| What are the best hair fall products for men in India? | 6 | 2 | Mamaearth (4) |
+| Which products help with postpartum hair fall in India? | 6 | 0 | Mamaearth (6) |
+| What is the best hair serum for curly hair with hair fall in India? | 6 | 1 | Minimalist (3) |
 
 **Possible explanation:** Too few posts to judge.
 
